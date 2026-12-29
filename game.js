@@ -25,7 +25,7 @@ const pinDist=()=>Math.hypot(pos.x-PIN.x,pos.z-PIN.z),fmt=n=>n<=0?'Ace':(n>=12?M
 const rel=n=>n==0?'even':n>0?'+'+n:'\u2212'+-n,PARS=HOLES.slice(0,9).map(h=>h.par),PAR=PARS.reduce((a,c)=>a+c);
 /* The contest winds: direction in radians, metres per second. The same for every player. */
 const WINDS=[[.9,3.6],[3.7,4.9],[5.3,5.8]];
-function newWind(){let a,s;if(mode=='contest')[a,s]=WINDS[ballN];else{const r=nine()?seeded(RD.seed+cur*977):Math.random;r();a=r()*6.283;s=2.5+r()*6}wind.x=Math.sin(a)*s;wind.z=-Math.cos(a)*s;flag.rotation.y=Math.atan2(-wind.z,wind.x)}
+function newWind(){let a,s;if(mode=='contest')[a,s]=WINDS[ballN];else{const r=nine()||window.WK?seeded((window.WK||RD).seed+cur*977):Math.random;r();a=r()*6.283;s=2.5+r()*6}wind.x=Math.sin(a)*s;wind.z=-Math.cos(a)*s;flag.rotation.y=Math.atan2(-wind.z,wind.x)}
 
 /* ---------- Real footage ---------- */
 const M=f=>'media/'+f.replace(/^y(20\d\d)/,'h$1'),duck=v=>{try{if(master&&!muted)master.gain.setTargetAtTime(v?.12:.9,ac.currentTime,v?.06:.3)}catch(e){}};
@@ -56,7 +56,7 @@ async function goHole(i,skip){
   tee();aimCam();if(calm||skip){cp.copy(dcp);ct.copy(dct);show('slate',false);begin()}else{flyPath();intro=0;st='intro'}draw(.001);S.classList.remove('dark');filmOff()}catch(e){fail('That hole did not build.',e)}busy=false}
 function tee(){pos={x:TEE.x,y:ht(TEE.x,TEE.z)+R,z:TEE.z};prev={...pos};shots=0;hits=0;aced=false;rec=[];hs={p:0,g:0,f:0};mull=null;setReal(mode!='contest');ground(cur);if(real)SURF.green[2]=mix(.082,.062,greenAt(cur));setPin();newWind();if(mode=='fun')funTee();pickBag()}
 /* Rounds get fresh pins, the same for every player. The contest and practice keep the original spot. */
-function setPin(){let x=GX+hole.pin[0],z=GZ+hole.pin[1];if(nine()){const r=seeded(RD.seed+cur*313+7);for(let k=0;k<5;k++)r();
+function setPin(){let x=GX+hole.pin[0],z=GZ+hole.pin[1];if(nine()||window.WK){const r=seeded((window.WK||RD).seed+cur*313+7);for(let k=0;k<5;k++)r();
     for(let k=0;k<80;k++){const a=GX+(r()*2-1)*11,c=GZ+(r()*2-1)*10;if(greenD(a,c)>-3)continue;if([[0,0],[1.2,0],[-1.2,0],[0,1.2],[0,-1.2]].some(([i,j])=>Math.hypot(...grad(a+i,c+j))>.045))continue;x=a;z=c;break}}
   PIN.x=x;PIN.z=z;dress()}
 function flyPath(){const P=[];if(hole.own)P.push(V(-74,8,-92),V(-40,15,-58),V(-14,19,-30),V(6,24,14),V(7,22.5,58));else{const s=hole.seaL?-1:1;for(const[f,l,y]of[hole.sign?[-52,15,7]:[-24,13,5],[-72,16,14],[-PLEN*.4,12,23],[-PLEN*.68,9,22]]){const[x,z]=at(PLEN+f,s*l);P.push(V(x,Math.max(ht(x,z),2)+y,z))}}P.push(dcp.clone());fly=new T.CatmullRomCurve3(P)}
@@ -110,7 +110,7 @@ function strike(){if(st!='meter')return;if(!cl.a)return stroke();
   c.side=clamp(eng.x*.2+e*.16*k-tilt()*.5+X.side,-.45,.45);c.back=back>0?back*clamp(c.a/30,.25,1.1):back*.6;
   const L=e<0==!isL(whoN());$('mtL').textContent=!e?'Pure strike':Math.abs(e)<.3?(L?'Slight pull':'Slight push'):L?'Hook':'Slice';if(X.msg)$('mtL').textContent=X.msg;setTimeout(()=>{if(st!='meter')show('meter',false)},1300);
   fire(yaw+e*.06*k+g()*.008,v,c,{x:wind.x*q,z:wind.z*q})}
-function swing(sp){if(st!='aim')return;if(real&&!sp){const left=shots+1-hole.par,hot=!cl.a&&left<=0&&pinDist()<9;st='meter';if(gv){gv=false;aimCam()}mT=0;mD=(cl.a?mix(1.2,.8,carry/cl.max):hot?.85:1.1)*(calm?1.4:1)*TEMPO[tempo][1]*proSpeed(hot);meterUI();sw.ph='';kit();show('foot',false);$('mtL').textContent=(hot?(left<-1?'Eagle':left<0?'Birdie':'Par')+' putt. ':'')+'Tap at the center';if(hot)hitS('beat');$('mtk').style.left='0%';show('tip',false);show('meter',true);return}
+function swing(sp){if(st!='aim')return;if(real&&!sp){const left=shots+1-hole.par,hot=!cl.a&&left<=0&&pinDist()<9;st='meter';if(gv){gv=false;aimCam()}mT=0;mD=(cl.a?mix(1.2,.8,carry/cl.max):hot?.85:1.1)*(calm?1.4:1)*TEMPO[window.WK?0:tempo][1]*proSpeed(hot);meterUI();sw.ph='';kit();show('foot',false);$('mtL').textContent=(hot?(left<-1?'Eagle':left<0?'Birdie':'Par')+' putt. ':'')+'Tap at the center';if(hot)hitS('beat');$('mtk').style.left='0%';show('tip',false);show('meter',true);return}
   const yaw=base+aim;fire(yaw,sp||speedFor(pos,yaw,carry,cl));kit()}
 function fire(yaw,sp,c=cl,w=wind){if(skipB)return fire2(yaw,sp,c,w);swN=whoN();swC=cl;const go=()=>fire2(yaw,sp,c,w);if(!cutGo(go))swingGo(go);st='swing';for(const i of['carry','foot','pin','tip'])show(i,false);show('bb',false);ring.visible=line.visible=false}
 function fire2(yaw,sp,c,w){swN=whoN();swC=cl;act('');mull={pos:{...pos},shots,hs:{...hs}};prev={...pos};tvOff();gw=w;b=launch(pos,yaw,sp,c);shots++;hits++;show('bb',false);if(!cl.a)hs.p++;st='fly';flyQ=0;rec=[{...pos}];path=[];land=-1;acc=0;slow=1;ring.visible=line.visible=false;trail.visible=cl.a>0;for(const i of['carry','tip','foot','pin'])show(i,false);film(cl.a>0);if(!cutHit)hitS(cl.a?'swing':'putt',clamp(sp/45,.35,1));cutHit=0}
@@ -169,7 +169,7 @@ $('next').onclick=()=>{tvOff();show('end',false);if(over=='pass'){tee();address(
 $('endM').onclick=()=>open('menu');
 $('menuB').onclick=()=>open('menu');$('mR').onclick=()=>show('menu',false);$('mC').onclick=()=>card(false);$('mL').onclick=()=>board();$('mQ').onclick=()=>home();$('mS').onclick=()=>{muted=!muted;tv.muted=muted;if(master)master.gain.value=muted?0:.9;$('mS').textContent=muted?'Turn sound on':'Turn sound off'};$('mM').onclick=()=>{if(!canMull())return;show('menu',false);pos=mull.pos;shots=mull.shots;hs=mull.hs;mull=null;RD.players[RD.turn].mul=1;mem('strand-round',JSON.stringify(RD));address(true);note('Mulligan used. Hit it again.')};$('mA').onclick=()=>{show('menu',false);if(st=='aim'&&!shots)aceStart()};
 const canMull=()=>mode=='round'&&RD&&st=='aim'&&!!mull&&!RD.players[RD.turn].mul;
-new MutationObserver(()=>{if($('menu').hidden)return;show('mM',canMull());show('mC',mode=='round');show('mCu',mode=='cup');show('mA',mode=='practice'&&hole.par==3&&st=='aim'&&!shots);$('mR').textContent=st=='end'?'Back':'Back to the hole'}).observe($('menu'),{attributes:true});
+new MutationObserver(()=>{if($('menu').hidden)return;show('mM',canMull());show('mC',mode=='round');show('mCu',mode=='cup');show('mA',!window.WK&&mode=='practice'&&hole.par==3&&st=='aim'&&!shots);$('mR').textContent=st=='end'?'Back':'Back to the hole'}).observe($('menu'),{attributes:true});
 $('cl0').onclick=()=>chg(-1);$('cl1').onclick=()=>chg(1);const chg=d=>{if(st!='aim')return;setClub(ci+d);aimCam();kit();preview()};
 $('puB').onclick=()=>{if(st!='aim'||bot)return;punch=!punch;setClub(ci);aimCam();kit();preview();$('tip').textContent='A punch stays low, under wind and branches, then runs.';show('tip',punch)};
 $('spB').onclick=()=>show('spin',$('spin').hidden);$('rdB').onclick=()=>{if(st!='aim')return;gv=!gv;aimCam();if(calm){cp.copy(dcp);ct.copy(dct)}kit();$('tip').textContent='Beads roll downhill. Red is steepest.';show('tip',gv)};$('grB').onclick=()=>{gridOn=!gridOn;$('grB').textContent=gridOn?'Grid on':'Grid off';$('grB').setAttribute('aria-pressed',gridOn)};
