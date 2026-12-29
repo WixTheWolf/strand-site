@@ -39,4 +39,4 @@ async function poster4(){const C=CUP;if(!C||!C.G)return;try{await document.fonts
   const q=tally4().quote;x.textAlign='left';x.fillStyle='#fff';x.font=`500 34px ${ff}`;if(q){y=wrap9(x,`"${q[1]}"`,60,y+24,960,44);x.fillStyle='#8fe6f7';x.fillText(q[0],60,y)}x.fillStyle='#a9c6d6';x.font=`500 28px ${ff}`;x.fillText('Gamble Sands 2027. '+TAGL,60,H-48,960);
   c.toBlob(B=>B&&clipShow(B,'image/jpeg','The poster','Proof, for the group chat.'),'image/jpeg',.9)}
 $('mSh').onclick=poster4;const home9k=home;home=function(){if(CLP)clipStop();show('clip',false);home9k()};
-window.FUNOK=1;
+
