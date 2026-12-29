@@ -28,7 +28,7 @@ const WINDS=[[.9,3.6],[3.7,4.9],[5.3,5.8]];
 function newWind(){let a,s;if(mode=='contest')[a,s]=WINDS[ballN];else{const r=nine()?seeded(RD.seed+cur*977):Math.random;r();a=r()*6.283;s=2.5+r()*6}wind.x=Math.sin(a)*s;wind.z=-Math.cos(a)*s;flag.rotation.y=Math.atan2(-wind.z,wind.x)}
 
 /* ---------- Real footage ---------- */
-const M=f=>'media/'+f,duck=v=>{try{if(master&&!muted)master.gain.setTargetAtTime(v?.12:.9,ac.currentTime,v?.06:.3)}catch(e){}};
+const M=f=>'media/'+f.replace(/^y(20\d\d)/,'h$1'),duck=v=>{try{if(master&&!muted)master.gain.setTargetAtTime(v?.12:.9,ac.currentTime,v?.06:.3)}catch(e){}};
 /* the year film over the loading slate: resolves when it ends, is tapped away, or cannot play */
 let skipFilm=null;
 function yearFilm(i){const y=YEARS[i].y,F=$('film'),v=$('fv');skipFilm=null;F.classList.remove('out');if(!REEL.includes(y)){F.hidden=true;return null}
