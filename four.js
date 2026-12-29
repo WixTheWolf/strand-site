@@ -68,7 +68,7 @@ const act8=Man.prototype.act;Man.prototype.act=function(kind,t,club=true){const 
   if(kind=='talkb'){/* talking with his hands */const a=ss(0,.25,t);o.hR=vmix(o.hR,[.36+.05*s(t*4.2),1.16+.09*s(t*5.3),.24+.05*s(t*3.1)],a);o.hL=vmix(o.hL,[.30,1.02+.06*s(t*4.1+1),-.26],a*.8);o.eL=[-.2,-1,-.6];o.eR=[-.2,-1,.6];o.shT=.10*s(t*1.9);o.look=vnor([1,.03+.05*s(t*3.7),.10*s(t*1.4)]);return this.pose(o)}
   return act8.call(this,kind,t,club)};
 /* ---------- Group sounds ---------- */
-let palOn=0;function palLoad(){if(palOn||!ac)return;palOn=1;for(const k of['laugh0','laugh1','yell1','groan0'])fetch('talk/'+k+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(d=>ac.decodeAudioData(d,b=>{fxB[k]=b},()=>{})).catch(()=>{})}
+let palOn=0;function palLoad(){if(palOn||!ac)return;palOn=1;for(const k of['laugh0','laugh1','yell1','groan0'])fetch('talk/'+k+'5.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(d=>ac.decodeAudioData(d,b=>{fxB[k]=b},()=>{})).catch(()=>{})}
 const laughS=v=>fxPlay(Math.random()<.5?'laugh0':'laugh1',v,.97+Math.random()*.07);
 /* ---------- The money, and a long memory ---------- */
 const four=()=>mode=='cup'&&CUP&&CUP.four,LEDG=()=>memJ('strand-ledger')||{};

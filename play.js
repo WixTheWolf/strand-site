@@ -1,7 +1,7 @@
 /* Play: bend it in the air, bite or run as it lands, catch fire, hero shots, one signature shot a man, sabotage cards,
    four wild holes, Speed Golf and Knockout. None of it touches the closest to the pin contest */
 PARS.length=0;PARS.push(...HOLES.map(h=>h.par));
-{const s=document.createElement('style');s.textContent=`body:has(#cut.on) :is(#pop7,#cd7,#sg7,#fl7t){opacity:0!important;pointer-events:none}
+{const s=document.createElement('style');s.textContent=`body:has(#cut.on) :is(#pop7,#cd7,#sg7,#fl7t){opacity:0!important;pointer-events:none}body:has(#tv.on) :is(#pop7,#cd7,#sg7,#fl7t,#say){opacity:0!important;pointer-events:none}
 #pop7{position:fixed;left:50%;translate:-50%;width:max-content;max-width:94vw;top:23vh;z-index:3;text-align:center;pointer-events:none;font:400 60px/1 Yellowtail,"Brush Script MT",cursive;color:#bdf4ff;text-shadow:0 3px 22px #000,0 0 3px #000;opacity:0;transform:scale(.8);transition:opacity .18s,transform .18s}body.hero7 #carry{left:14px;right:auto;top:118px;transform:none;scale:.72;transform-origin:0 0;text-align:left}#pop7.on{opacity:1;transform:none}#pop7.s{font-size:38px}#pop7.f{color:#ffb14a}
 #fl7{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:2}#fl7 i{position:absolute;border-radius:50%;transform:translate(-50%,-50%);left:0;top:0}#fl7 i:first-child{width:58px;height:58px;box-shadow:inset 0 0 0 3px #fff,0 0 12px #000a}#fl7 i:last-child{box-shadow:inset 0 0 0 4px var(--teal),0 0 10px #000a}
 #fl7t{position:fixed;left:0;right:0;bottom:15vh;text-align:center;pointer-events:none;font-size:16px;font-weight:600;text-shadow:0 1px 8px #000,0 0 2px #000;padding:0 24px;z-index:2}

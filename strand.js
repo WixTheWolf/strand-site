@@ -1,12 +1,12 @@
 /* The Strand record: nine years, nine holes. Sources: strandinvitational.life, Fred's recap emails, the official PDFs and the opening ceremony videos. */
 const YEARS=[
-{y:2018,at:'Palm Springs',team:'Drew and Kev',score:'49 points',beat:'Lowell and Gord 46, Fred and Eric 42, J-Bone and Rhett 38',won:['Drew','Kev'],line:'Eight guys, four pairs, one desert. Drew and Kev take the first one.'},
-{y:2019,at:'Palm Springs',team:'Putt Pirates',score:'17.5 to 15.5',beat:'the Strokers',won:['Lowell','Drew','J-Bone','Gord','Rhett','Matty O.'],line:'Rhett wins low net both days. Fred: "He will pay for that."'},
+{y:2018,at:'Palm Springs',team:'Drew and Kev',score:'49 points',beat:'Lowell and Gord 46, Fred and Eric 42, J-Bone and Rhett 38',won:['Drew','Kev'],line:'Eight guys, four pairs, one desert. An hour in line for a bar. Drew and Kev take the first one.'},
+{y:2019,at:'Palm Springs',team:'Putt Pirates',score:'17.5 to 15.5',beat:'the Strokers',won:['Lowell','Drew','J-Bone','Gord','Rhett','Matty O.'],line:'Rhett says he shoots 110, then wins low net both days. Fred: "He will pay for that."'},
 {y:2020,at:'Palm Desert',team:'Twitter Smut',won:['J-Bone','Gord','Kev','Matty O.','Jason','Denley','Jeff','Jamie'],line:'The mini one, no cameras. Captains J-Bone and Gord. Fred called it "truly lopsided and decisive."'},
 {y:2021,at:'La Quinta',team:'The Assfuckers',beat:"Rory's a Crier",won:['Lowell','Fred','Punz','Jason','Gord','Nick','Matty O.','Rhett'],line:'Gord wins his third straight and "has barely put a tee ball in the fairway."'},
-{y:2022,at:'Rams Hill',team:'The Saudis',beat:'Team Drew',won:['Fred','Hummel','J-Bone','Ryan F.','Jason','Shaun','Matty O.','Kev'],line:'A Mini Strand gets a mini hole. Matty O. drives for the pizza, then drives for the beer.'},
-{y:2023,at:'St. George',team:'Pussy Beaters',score:'30 to 18',beat:'Striping Greens',won:['Fred','Tony Schroe','Nick','Hummel','Gord','Matty O.','Kane','Rhett'],line:'Wix is Most Improved, 25 down to 12. Yes, the same man who flew a cart into a ten foot bunker.'},
-{y:2024,at:'Ojai',team:"Team D'Arce",score:'25 to 23',beat:'Team Nick',won:["D'Arcy",'Fred','Wix','Hummel','Kev','Matty O.','Jay','Kane'],line:"Two points decide it, the closest score on record. Wix earns his first patch."},
+{y:2022,at:'Rams Hill',team:'The Saudis',beat:'Team Drew',won:['Fred','Hummel','J-Bone','Ryan F.','Jason','Shaun','Matty O.','Kev'],line:'The Mini Strand. J-Bone wins the team event, the long drive and two par 3s, and gets the Greedy Award. Matty O. drives for the pizza, then the beer.'},
+{y:2023,at:'St. George',team:'Pussy Beaters',score:'30 to 18',beat:'Striping Greens',won:['Fred','Tony Schroe','Nick','Hummel','Gord','Matty O.','Kane','Rhett'],line:'81 holes in three days, a Strand record. Wix is Most Improved, 25 to 15 to 12. Kane presents it to the man who "flew his golf cart into a 10-foot bunker."'},
+{y:2024,at:'Ojai',team:"Team D'Arce",score:'25 to 23',beat:'Team Nick',won:["D'Arcy",'Fred','Wix','Hummel','Kev','Matty O.','Jay','Kane'],line:"Two points decide it, tied with 2019 for the closest ever. Wix earns his first patch."},
 {y:2025,at:'Monterey',team:'Team Taliban',score:'33.5 to 26.5',beat:'Team GilGords',won:['Tony Schroe','Fred','J-Bone','Nick','Jason','Kane','Matty O.','P-Mo'],line:'Captain Tony Schroe takes it by the bay. Matty O. makes it seven patches in seven trips.'},
 {y:2026,at:'Gamble Sands',team:'Team J-Bone',beat:'Team Wix',won:['J-Bone','Fred',"D'Arcy",'Tony Schroe','Kerns','Kev','Jason','Shaun','Brett','Matty O.'],line:'Twenty deep in Washington. Captain J-Bone takes down Team Wix. No tally published, the cup says enough.'}];
 /* 2026 field with the handicap index from the official PDF */
@@ -19,4 +19,4 @@ const SAY={ace:['Cheeseburger in paradise.'],great:['Are you having a time or wh
 /* Real Strand footage, in media/. REEL: the short film of each year. SONG: Drew's song for that year. CLIP: reactions in the game. */
 const REEL=[2018,2019,2021,2022,2023,2024,2025,2026],REEL_S=[7.208333,6.875000,6.708333,7.166667,8.083333,7.416667,7.416667,6.916667];
 const SONG={2023:'The Strand',2024:'Strand 2.0',2025:'By the Bay',2026:'Rambling Man'};
-const CLIP={apples:'Gamble Sands, 2026',drive:'Gamble Sands, 2026',putt:'2024',duff:'2024',lost:'2024',sand:'Monterey, 2025',cart:'The ten foot bunker'};
+const CLIP={apples:'Gamble Sands, 2026',drive:'Gamble Sands, 2026',putt:'2024',duff:'2024',lost:'2024',sand:'Monterey, 2025',cart:'The 10-foot bunker, 2019'};
