@@ -1,6 +1,6 @@
 /* The game: rounds, contest, practice, input, cameras, scorecard and leaderboards */
 let st='load',mode='round',cur=-1,pos={x:0,y:0,z:0},prev=pos,b=null,shots=0,aim=0,carry=0,cl=null,bag=[],ci=0,base=0,target=null,lie='tee',rec=[],acc=0,acc4=0,tNow=0,slow=1,intro=0,land=-1,rest=0,path=[],aced=false,fly=null,busy=false;
-let hits=0,RD=null,ballN=0,bestB=null,over=null;
+const FOURL=['Sunrise at Gamble Sands. Four friends, one river, no warm up.','It is reachable. That is the trap.','The sun is going down and everything is on this hole.'];let hits=0,RD=null,ballN=0,bestB=null,over=null;
 /* eng: where the club meets the ball, x draw to fade, y topspin to backspin. mT, mD: strike meter clock. gw: the wind this shot flies in */
 /* gv: camera is over at the green, reading it. nearG: close enough to see the grid from the ball */
 let mT=0,mD=1,gw=wind,gridOn=true,gv=false,nearG=false;const eng={x:0,y:0},LK={rough:1.5,sand:1.4,beach:1.4,rock:1.6},LN={rough:.05,sand:.06,beach:.06,rock:.06};
@@ -10,7 +10,7 @@ const mem=(k,v)=>{if(k=='strand-round'&&v!==undefined&&window.LVON)return;try{if
 /* strike timer: how long the marker takes, as a multiple of the quickest */
 const TEMPO=[['Relaxed',2.2],['Steady',1.5],['Tour',1]];let tempo=clamp(+(mem('strand-tempo')||0)||0,0,2);
 /* green speed, 0 slow to 1 fast: set by the round, quicker as the day dries out, slower again with the night dew on hole 9 */
-const greenAt=i=>{if(!nine()||!RD)return .5;const r=seeded(RD.seed+71);r();return clamp(r()*.6+i*.06-(i==8?.35:0),0,1)},greenN=i=>{const f=greenAt(i);return f<.36?'Slow':f>.64?'Fast':'Medium'};
+const greenAt=i=>{if(!nine()||!RD)return .5;const r=seeded(RD.seed+71);r();return clamp(r()*.6+(i>8?(i-8)*.12:i*.06-(i==8?.35:0)),0,1)},greenN=i=>{const f=greenAt(i);return f<.36?'Slow':f>.64?'Fast':'Medium'};
 /* punch: a low runner with a mid iron or wedge */
 let punch=false;const canP=c=>!!c&&c.i>0&&c.i<9;
 /* computer rivals: name, level, then how far they miss: aim and speed on full shots, aim and speed on putts */
@@ -22,7 +22,7 @@ let hs={p:0,g:0,f:0};
 /* mull: how things stood before the last shot, for the one mulligan each player gets per round */
 let mull=null;
 const pinDist=()=>Math.hypot(pos.x-PIN.x,pos.z-PIN.z),fmt=n=>n<=0?'Ace':(n>=12?Math.floor(n/12)+' ft ':'')+(n%12)+' in',far=d=>d<18?Math.max(1,Math.round(d*3.281))+' ft':Math.round(d*YD)+' yd';
-const rel=n=>n==0?'even':n>0?'+'+n:'\u2212'+-n,PARS=HOLES.map(h=>h.par),PAR=PARS.reduce((a,c)=>a+c);
+const rel=n=>n==0?'even':n>0?'+'+n:'\u2212'+-n,PARS=HOLES.slice(0,9).map(h=>h.par),PAR=PARS.reduce((a,c)=>a+c);
 /* The contest winds: direction in radians, metres per second. The same for every player. */
 const WINDS=[[.9,3.6],[3.7,4.9],[5.3,5.8]];
 function newWind(){let a,s;if(mode=='contest')[a,s]=WINDS[ballN];else{const r=nine()?seeded(RD.seed+cur*977):Math.random;r();a=r()*6.283;s=2.5+r()*6}wind.x=Math.sin(a)*s;wind.z=-Math.cos(a)*s;flag.rotation.y=Math.atan2(-wind.z,wind.x)}
@@ -51,7 +51,7 @@ const story=()=>{prime();watch('reel','',true)};$('wR').onclick=$('cR').onclick=
 let flyQ=0;const sHard=()=>Math.hypot(prev.x-PIN.x,prev.z-PIN.z);
 const hideAll=()=>{tvOff();cutOff();for(const i of['title','end','post','hud','foot','tip','pin','carry','setup','pick','cardS','menu','board','wall','bb','spB','grB','rdB','puB','spin','meter','drB','say','squad','cupS'])show(i,false);ring.visible=line.visible=trail.visible=false};
 async function goHole(i,skip){
-  if(busy)return;busy=true;hideAll();if(!nine()||i==0||i==3&&mode=='cup')seen={};endWho=null;endAt=null;hAt=null;film(true);st='load';const h=HOLES[i],S=$('slate');$('sN').textContent=mode=='contest'?'Closest to the pin':h.name;$('sP').textContent=(mode=='contest'?'Three balls, ':`Hole ${i+1}, par ${h.par}, `)+h.yds+' yards'+(mode=='contest'?'':`. ${COND[i][0]} degrees, ${COND[i][3]}`)+(nine()?`, ${greenN(i).toLowerCase()} greens`:'');$('sL').textContent='';show('slate',true);const yr=YEARS[i],tale=mode=='contest'||mode=='fun'?'':`${yr.y}, ${yr.at}. `+yr.line,FP=mode=='contest'||mode=='fun'?(show('film',false),null):yearFilm(i);S.classList.toggle('reel',!!FP);if(FP)$('sL').textContent=tale;
+  if(busy)return;busy=true;hideAll();if(!nine()||i==0||i==3&&mode=='cup')seen={};endWho=null;endAt=null;hAt=null;film(true);st='load';const h=HOLES[i],S=$('slate');$('sN').textContent=mode=='contest'?'Closest to the pin':h.name;$('sP').textContent=(mode=='contest'?'Three balls, ':`Hole ${h.no||i+1}, par ${h.par}, `)+h.yds+' yards'+(mode=='contest'?'':`. ${COND[i][0]} degrees, ${COND[i][3]}`)+(nine()?`, ${greenN(i).toLowerCase()} greens`:'');$('sL').textContent='';show('slate',true);const yr=YEARS[i]||{y:2027,at:'Gamble Sands',line:FOURL[i-9]},tale=mode=='contest'||mode=='fun'?'':`${yr.y}, ${yr.at}. `+yr.line,FP=mode=='contest'||mode=='fun'?(show('film',false),null):yearFilm(i);S.classList.toggle('reel',!!FP);if(FP)$('sL').textContent=tale;
   try{if(cur!=i){S.classList.add('dark');await tick();await buildHole(i,t=>{if(!FP)$('sL').textContent=t;return tick()});cur=i}if(mode!='contest')await warmMen();$('sL').textContent=tale;if(FP)await FP;
   tee();aimCam();if(calm||skip){cp.copy(dcp);ct.copy(dct);show('slate',false);begin()}else{flyPath();intro=0;st='intro'}draw(.001);S.classList.remove('dark');filmOff()}catch(e){fail('That hole did not build.',e)}busy=false}
 function tee(){pos={x:TEE.x,y:ht(TEE.x,TEE.z)+R,z:TEE.z};prev={...pos};shots=0;hits=0;aced=false;rec=[];hs={p:0,g:0,f:0};mull=null;setReal(mode!='contest');ground(cur);if(real)SURF.green[2]=mix(.082,.062,greenAt(cur));setPin();newWind();if(mode=='fun')funTee();pickBag()}
@@ -71,7 +71,7 @@ const begin=()=>mode=='cup'?cupNext():address();
 function address(cut){
   if(!cut||mode!='cup')tvOff();sw.ph='';sw.f=0;  st='aim';b=null;bot=botUp()?{lv:mode=='cup'?proLv():RIV[botUp()],n:0,t:0,best:null}:null;film(false);pickBag();aimCam();for(const i of['hud','foot','pin'])show(i,true);show('slate',false);show('carry',false);show('tip',shots<1&&!(mode=='round'&&cur>1));$('tip').textContent=real?'Drag down for power, sideways to aim. Release, then tap to strike.':'Drag down for power, sideways to aim. Release to swing.';
   moodUI();const tl=tilt();if(!cl.a){const s=greenN(cur);$('tip').textContent=s=='Fast'?'Fast green. Hit it softer than the number.':s=='Slow'?'Slow green. Hit it firmer than the number.':'Beads roll downhill. Red is steepest.';show('tip',gridOn||s!='Medium')}else if(real&&Math.abs(tl)>.07){$('tip').textContent=`Ball ${tl>0==!isL(whoN())?'above':'below'} your feet. It will drift ${tl>0?'left':'right'}.`;show('tip',true)}ring.visible=line.visible=trail.visible=false;
-  $('lie').textContent=mode=='contest'?'Closest to the pin':`Hole ${cur+1}, par ${hole.par}`+(mode=='cup'?', '+FMT[CUP.day][0].toLowerCase():'');$('stk').textContent=mode=='contest'?`Ball ${ballN+1} of 3`:'Shot '+(shots+1);
+  $('lie').textContent=mode=='contest'?'Closest to the pin':`Hole ${hole.no||cur+1}, par ${hole.par}`+(mode=='cup'?', '+(CUP.four?'$'+CUP.pot+' a man':FMT[CUP.day][0].toLowerCase()):'');$('stk').textContent=mode=='contest'?`Ball ${ballN+1} of 3`:'Shot '+(shots+1);
   $('who2').textContent=mode=='contest'?(bestB?'Best '+fmt(bestB.d):''):mode=='round'&&RD?(RD.players.length>1?RD.players[RD.turn].name+', ':'')+scoreNow(RD.players[RD.turn]):mode=='cup'?cupLine():'';
   $('wsp').textContent=Math.round(Math.hypot(wind.x,wind.z)*2.237)+' mph';$('club').classList.toggle('one',bag.length<2);for(const i of['cl0','cl1'])$(i).hidden=bag.length<2;$('pin').textContent=far(pinDist())+plays();kit();mapDraw($('map'),pos);if(bot){show('foot',false);$('tip').textContent=bot.lv[0]+(mode=='cup'?' is up. Tap to skip to your next shot.':' is playing. Tap to skip to the score.');show('tip',true)}
   show('bb',mode=='round'&&cur==0&&hits==1&&!bot&&!RD.players[RD.turn].bb);
@@ -164,7 +164,7 @@ const rivL=()=>{$('rvB').textContent='Computer rival: '+(rv?RIV[rv][0]+', '+RIV[
 const go=()=>{snd();const s=memJ('strand-round');if(s&&s.players&&s.hole<9){RD=s;mode='round';goHole(RD.hole)}else setup()};
 $('tN').onclick=()=>{snd();setup()};$('tL').onclick=()=>board();$('tP').onclick=()=>{snd();open('pick')};$('tC').onclick=()=>{snd();mode='contest';ballN=0;bestB=null;goHole(7)};
 $('setf').onsubmit=e=>{e.preventDefault();const x=$('other').value.replace(/[\[\],:]/g,' ').trim(),n=[...chosen,...(x?[x]:[])].slice(0,4);if(!n.length){$('pickN').textContent='Pick at least one player.';return}mem('strand-names',JSON.stringify(n));mode='round';RD={net:$('net').checked,pro:$('proC').checked,players:[...n.map(name=>({name,card:[],h:Math.round((HCP[name]||0)/2)})),...(rv?[{name:RIV[rv][0],bot:rv,card:[],h:0}]:[])],hole:0,turn:0,seed:Math.random()*1e6|0};mem('strand-round',JSON.stringify(RD));goHole(0)};
-$('holes').innerHTML=HOLES.map((h,i)=>`<button class="q" data-h="${i}"><i>${i+1}</i>${h.name}<span>${YEARS[i].y}, par ${h.par}</span></button>`).join('');$('holes').onclick=e=>{const t=e.target.closest('[data-h]');if(t){mode='practice';goHole(+t.dataset.h)}};
+$('holes').innerHTML=HOLES.slice(0,9).map((h,i)=>`<button class="q" data-h="${i}"><i>${i+1}</i>${h.name}<span>${YEARS[i].y}, par ${h.par}</span></button>`).join('');$('holes').onclick=e=>{const t=e.target.closest('[data-h]');if(t){mode='practice';goHole(+t.dataset.h)}};
 $('next').onclick=()=>{tvOff();show('end',false);if(over=='pass'){tee();address(true)}else if(over=='card')card(true);else if(over=='cup'){show('end',false);cupBoard()}else if(mode=='contest'){ballN=0;bestB=null;tee();address(true)}else{tee();address(true)}};
 $('endM').onclick=()=>open('menu');
 $('menuB').onclick=()=>open('menu');$('mR').onclick=()=>show('menu',false);$('mC').onclick=()=>card(false);$('mL').onclick=()=>board();$('mQ').onclick=()=>home();$('mS').onclick=()=>{muted=!muted;tv.muted=muted;if(master)master.gain.value=muted?0:.9;$('mS').textContent=muted?'Turn sound on':'Turn sound off'};$('mM').onclick=()=>{if(!canMull())return;show('menu',false);pos=mull.pos;shots=mull.shots;hs=mull.hs;mull=null;RD.players[RD.turn].mul=1;mem('strand-round',JSON.stringify(RD));address(true);note('Mulligan used. Hit it again.')};$('mA').onclick=()=>{show('menu',false);if(st=='aim'&&!shots)aceStart()};
@@ -190,7 +190,7 @@ function skins(P){const won=P.map(()=>0);let pot=1,msg='';for(let i=0;i<9;i++){c
 function card(next){
   const P=RD.players,done=RD.hole>=9,T0=$('card'),el=(t,x,c)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(c)e.className=c;return e},tr=(p,l)=>{const r=el('tr');r.append(...l);p.append(r)};T0.replaceChildren();
   const th=el('thead'),tb=el('tbody'),tf=el('tfoot');tr(th,[el('th','Hole'),el('th','Par'),...P.map(p=>el('th',p.name))]);
-  HOLES.forEach((h,i)=>{const n=el('td',`${i+1}. ${h.name}`);tr(tb,[n,el('td',h.par),...P.map(p=>{const s=p.card[i],d=s-h.par,c=el('td');c.append(el('em',s||'',!s?'':d<=-2?'uu':d<0?'u':d>0?'o':''));return c})])});
+  HOLES.slice(0,9).forEach((h,i)=>{const n=el('td',`${i+1}. ${h.name}`);tr(tb,[n,el('td',h.par),...P.map(p=>{const s=p.card[i],d=s-h.par,c=el('td');c.append(el('em',s||'',!s?'':d<=-2?'uu':d<0?'u':d>0?'o':''));return c})])});
   tr(tf,[el('td','Total'),el('td',PAR),...P.map(p=>{const c=el('td',p.card.reduce((a,x)=>a+(x||0),0)||'');c.append(el('small',p.card.length?scoreNow(p):''));if(RD.net&&done)c.append(el('small',`net ${p.card.reduce((a,x)=>a+x,0)-p.h}`));return c})]);const sk=P.length>1?skins(P):null;if(sk)tr(tf,[el('td','Skins'),el('td',''),...sk.won.map(n=>el('td',n))]);
   if(P.some(p=>p.st)){const S=P.map(p=>(p.st||[]).map((s,i)=>s&&{...s,par:PARS[i]}).filter(Boolean)),out=(l,k)=>l.length?l.filter(s=>s[k]).length+'/'+l.length:'';
     tr(tf,[el('td','Fairways hit'),el('td',''),...S.map(l=>el('td',out(l.filter(s=>s.par>3),'f')))]);tr(tf,[el('td','Greens in regulation'),el('td',''),...S.map(l=>el('td',out(l,'g')))]);tr(tf,[el('td','Putts'),el('td',''),...S.map(l=>el('td',l.length?l.reduce((a,s)=>a+s.p,0):''))])}

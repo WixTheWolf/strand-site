@@ -19,7 +19,10 @@ const HOLES=[
 {name:'Cart Path Only',theme:'red',cart:1,par:4,box:[-160,-190,300,370],pts:[[-15,110],[-28,10],[14,-60],[36,-100]],seaR:31,back:36,el:[15,11,10],roll:6,dune:14,coves:[[18,18,34,48]],gb:[2.4,5.6,4],fb:[[.62,-24]],pin:[2,3],beach:0,palms:1,t:.68,sun:[-.3,.22,-.9]},
 {name:'Two Points',par:5,box:[-165,-290,320,560],pts:[[0,225],[-20,90],[25,-50],[5,-150],[-10,-225]],seaR:37,back:34,el:[16,9,13],roll:7,dune:15,gb:[.3,2.7,4.9],fb:[[.42,-19],[.6,19],[.72,-18]],pin:[4,4],beach:1,palms:1,t:.83,sun:[-.35,.18,-.92],pier:1},
 {name:'By the Bay',par:3,box:[-140,-165,320,320],pts:[[0,75],[2,-75]],own:1,pin:[1,-2],palms:0,t:1,sun:[-.115,.135,-1]},
-{name:'Rambling Man',par:4,box:[-145,-265,290,475],pts:[[0,170],[14,50],[-4,-70],[0,-176]],seaL:42,back:48,el:[16,10,12],roll:4,dune:10,gb:[2.7,.4],fb:[[.6,-19],[.68,20]],pin:[-2,3],beach:1,palms:3,t:2,sun:[-.5,.5,-.7],sign:1}];
+{name:'Rambling Man',par:4,box:[-145,-265,290,475],pts:[[0,170],[14,50],[-4,-70],[0,-176]],seaL:42,back:48,el:[16,10,12],roll:4,dune:10,gb:[2.7,.4],fb:[[.6,-19],[.68,20]],pin:[-2,3],beach:1,palms:3,t:2,sun:[-.5,.5,-.7],sign:1},
+{name:'Good Morning, Gentlemen',theme:'sands',wide:1,no:1,par:4,box:[-135,-235,310,455],pts:[[0,165],[12,40],[-12,-70],[4,-160]],seaR:86,back:52,el:[21,11,14],roll:10,dune:17,gb:[2.7,.3,4.4],fb:[[.55,-27],[.62,30]],pin:[-3,2],beach:0,palms:0,t:.86,sun:[.42,.20,-.9]},
+{name:'Drivable, Allegedly',theme:'sands',wide:1,no:9,par:4,box:[-135,-180,300,360],pts:[[0,125],[10,30],[-8,-110]],seaL:82,back:50,el:[24,11,15],roll:9,dune:16,gb:[1.6,3.0,.2,4.7],fb:[[.72,-22],[.80,20]],pin:[4,-2],beach:0,palms:0,t:.10,sun:[-.55,.62,-.6]},
+{name:'Eighteen',theme:'sands',wide:1,no:18,par:4,box:[-150,-265,310,520],pts:[[10,195],[-18,60],[16,-60],[0,-180]],seaL:88,back:54,el:[22,11,16],roll:10,dune:18,gb:[2.5,.6,4.2],fb:[[.5,28],[.63,-28]],pin:[2,1],beach:0,palms:0,t:.95,sun:[-.16,.15,-.97]}];
 for(const h of HOLES){let l=0;for(let i=1;i<h.pts.length;i++)l+=Math.hypot(h.pts[i][0]-h.pts[i-1][0],h.pts[i][1]-h.pts[i-1][1]);h.yds=Math.round(l*YD)}
 HOLES[7].yds=166;
 
@@ -37,7 +40,7 @@ function near(x,z){let b=1e9,lat=0,al=0,ov=0,s=0;const n=PATH.length-1;
     if(d<b-1e-9){b=d;const cr=(dx*(z-p[1])-dz*(x-p[0]))/l,end=(i==0&&t<0)||(i==n-1&&t>1);lat=end?cr:(cr<0?-d:d);al=s+c*l;ov=end?(t<0?-t:t-1)*l:0}s+=l}
   return[lat,al,ov]}
 const at=(al,lat=0)=>{let i=0;while(i<PATH.length-2&&PATH[i+1][2]<al)i++;const p=PATH[i],q=PATH[i+1],l=q[2]-p[2],t=(al-p[2])/l,dx=(q[0]-p[0])/l,dz=(q[1]-p[1])/l;return[p[0]+dx*t*l-dz*lat,p[1]+dz*t*l+dx*lat]};
-const fairW=al=>14.5+3*Math.sin(al*.03+hole.pts[0][0]);
+const fairW=al=>(hole.wide?25:14.5)+3*Math.sin(al*.03+hole.pts[0][0]);
 const mowD=(x,z)=>{let d=Math.min(hole.own?ell(x,z,4,-71,23,22,.08):ell(x,z,GX+2,GZ+4,23,21,.08),teeD(x,z));
   if(hole.par>3){const[l,a,o]=near(x,z);if(!o)d=Math.min(d,Math.max(Math.abs(l)-fairW(a)-(fbm(x*.04,z*.04)-.47)*7,(58-a)*.7))}return d};
 
@@ -80,7 +83,7 @@ function layHole(i){
   trees=[];if(hole.own){for(const[x,z,s]of[[18,-101,1.25],[26,-95,1],[33,-103,1.4],[41,-88,1.1],[47,-70,1.3],[52,-52,1],[60,-35,1.35],[66,-12,1.2],[58,-82,1.2],[72,-60,1.5],[12,54,.9],[24,66,1.25],[31,84,1.2],[62,20,1.3],[78,4,1.4],[50,48,1.1]])if(coast(x,z)>=5)trees.push([x,z,s,ht(x,z),0])}
   else{const put=(x,z,s,k,g=9)=>{if(coast(x,z)<6||greenD(x,z)<9||teeD(x,z)<9||trapD(x,z)<3||mowD(x,z)<3)return;for(const t of trees)if(Math.hypot(t[0]-x,t[1]-z)<g)return;const[a,b]=grad(x,z);if(a*a+b*b>.5)return;trees.push([x,z,s,ht(x,z),k])};
     if(hole.palms==3)for(let a=26;a<PLEN+14;a+=27)for(const s of[-1,1])put(...at(a,s*(23+rnd()*3)),1+rnd()*.25,2);
-    for(let k=0;k<340&&trees.length<(hole.palms==3?38:30);k++){const q=at(rnd()*(PLEN+40)-6,(rnd()<.5?-1:1)*(24+rnd()*58)),pk=hole.palms==1?rnd()<.6:hole.palms>=2,cac=hole.theme&&(hole.theme=='red'?rnd()<.0:rnd()<.45);put(q[0],q[1],(cac?.7:.85)+rnd()*.5,cac?3:pk||hole.theme=='desert'?1:0,pk||cac?6:10)}
+    for(let k=0;k<(hole.theme=='sands'?0:340)&&trees.length<(hole.palms==3?38:30);k++){const q=at(rnd()*(PLEN+40)-6,(rnd()<.5?-1:1)*(24+rnd()*58)),pk=hole.palms==1?rnd()<.6:hole.palms>=2,cac=hole.theme&&(hole.theme=='red'?rnd()<.0:rnd()<.45);put(q[0],q[1],(cac?.7:.85)+rnd()*.5,cac?3:pk||hole.theme=='desert'?1:0,pk||cac?6:10)}
     if(hole.palms==2)for(const[a,b]of[[17,-13],[-18,-10],[20,2],[-12,-19]])trees.push([GX+a,GZ+b,.95+rnd()*.3,ht(GX+a,GZ+b),1])}
   /* neon markers down both edges of the last fairway */
   lamps=[];if(hole.sign){for(let a=34;a<PLEN-16;a+=15)for(const s of[-1,1]){const q=at(a,s*(fairW(a)+3.2));if(coast(...q)>4&&trapD(...q)>1)lamps.push([q[0],q[1],s<0?0:1,ht(...q)+.55,1])}

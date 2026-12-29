@@ -128,4 +128,4 @@ function uiL2(){$('tV').textContent=LV.net?`Live room ${LV.code}`:'Play live';co
 function stripL(){const on=LV.net&&LV.ph=='golf'&&LV.g&&!LV.g.over&&/^(aim|meter|swing|fly|wait)$/.test(st);show('lvT',!!on);if(!on)return;const k=LV.g.k,L=[...LV.P.values()].filter(q=>q.j>0&&q.i==LV.gi&&q.ph=='golf').sort((a,b)=>(relL(a,k)??0)-(relL(b,k)??0)||a.j-b.j).slice(0,5);
   $('lvT').replaceChildren(...L.map(q=>{const e=document.createElement('li'),i=document.createElement('i'),b=document.createElement('b'),m=document.createElement('em'),s=document.createElement('span'),me=q.id==LV.me,v=relL(q,k),c=(me?LV.card:q.c)[LV.h],B=q.buf[q.buf.length-1];i.style.background=me?'#eafcff':colL(q);b.textContent=q.n;m.textContent=v==null?'':rel(v);const d=me?pinDist():B?Math.hypot(B[1]-PIN.x,B[3]-PIN.z):0;s.textContent=c?(c-hole.par<0?'Birdie or better, ':'')+`in for ${c}`:me?`Shot ${shots+1}`:q.h!=LV.h?'Walking over':q.t=='meter'?'Swinging':q.t=='fly'?'Ball in the air':`Shot ${(q.s||0)+1}, ${far(d)}`;e.append(i,b,m,s);return e}))}
 setInterval(()=>{if(LV.net)uiL()},500);
-window.FUNOK=1;
+

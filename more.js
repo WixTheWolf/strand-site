@@ -40,7 +40,7 @@ let films=mem('strand-films')!='0';const fiL=()=>{$('mFi').textContent='Mini-fil
 
 /* ---------- The mini-film of the year with its sound, then the real course from the air ---------- */
 const FLYS=[2018,2019,2021,2022,2023,2024,2025,2026];
-yearFilm=function(i){const y=YEARS[i].y,F=$('film'),v=$('fv'),f=$('ff'),S=$('slate');skipFilm=null;F.classList.remove('out','fly','snd');S.classList.remove('snd');const flyOk=FLYS.includes(y);if(!films&&!flyOk){F.hidden=true;return null}
+yearFilm=function(i){if(i>8){$('film').hidden=true;return null}const y=YEARS[i].y,F=$('film'),v=$('fv'),f=$('ff'),S=$('slate');skipFilm=null;F.classList.remove('out','fly','snd');S.classList.remove('snd');const flyOk=FLYS.includes(y);if(!films&&!flyOk){F.hidden=true;return null}
   $('fbg').style.backgroundImage=`url(${M('y'+y+'.jpg')})`;F.hidden=false;F.classList.add('snd');S.classList.add('snd');
   return new Promise(ok=>{let t,gone=0,fl=0;const done=()=>{if(gone)return;gone=1;clearTimeout(t);v.onended=v.onerror=v.onplaying=f.onended=f.onerror=f.onplaying=null;if(skipFilm)skipFilm=null;ok()};
     const real=()=>{if(gone||fl)return;fl=1;clearTimeout(t);v.onended=v.onerror=v.onplaying=null;if(!flyOk||calm)return done();skipFilm=done;t=setTimeout(done,5000);f.onended=done;f.onerror=done;f.onplaying=()=>{clearTimeout(t);t=setTimeout(done,9500);F.classList.add('fly');v.pause()};if(!f.src)f.src=M('f'+y+'.mp4');const p=f.play();if(p)p.catch(done)};
