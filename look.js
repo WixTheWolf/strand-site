@@ -43,7 +43,7 @@ function lookDraw(dt){if(!FX.on||!rtM){gl.render(scene,cam);return}
 
 /* ---------- The real swings: his own footage, then the ball ---------- */
 /* seconds into each clip when the club meets the ball */
-const SWT={wix:[1.05,1.05],nick:[1.05,.65],tonyschroe:[1.05,1.05],fred:[1.05],kev:[1.05,1.05],rhett:[1.05,1.05],jbone:[1.05],pmo:[1.05,1.05],gord:[1.05],darcy:[1.05],hummel:[.36],blonski:[1.05],drew:[1.05],kane:[1.05,1.05],mattyo:[1.05,1.05],brett:[1.05,1.05]};
+const SWT={wix:[1.45,1.45],nick:[1.45,0.67],tonyschroe:[1.45,1.45],fred:[1.45],kev:[1.45,1.45],rhett:[1.45,1.21],jbone:[1.08],pmo:[1.4],gord:[1.45],darcy:[1.3],hummel:[0.74],blonski:[1.45],drew:[1.45,1.45],kane:[1.45,1.45],mattyo:[1.45,1.45],brett:[1.45,1.45]};
 let swMode=0,cutHit=0,cutF=null,cutK=0,cutOkd=0;try{swMode=clamp(+(localStorage.getItem('strand-real')||0)||0,0,2)}catch(e){}
 const cutv=$('cutv'),swKey=n=>n.toLowerCase().replace(/[^a-z]/g,''),cutTurn={},SWM=['tee shots','every full shot','off'];
 const swL=()=>{$('mRl').textContent='Real swings: '+SWM[swMode]};swL();$('mRl').onclick=()=>{swMode=(swMode+1)%3;try{localStorage.setItem('strand-real',String(swMode))}catch(e){}swL()};
@@ -56,7 +56,7 @@ function cutGo(go){const k=cutWant();if(!k)return false;cutLoad();const n=(cutTu
   $('cutN').textContent=nm;$('cutT').textContent=cl.n+', '+Math.round(pinDist()*YD)+' yards to the pin';$('cut').classList.toggle('fl',isL(nm)!=LEFTY.includes(nm));
   cutv.muted=!!muted;try{cutv.currentTime=0}catch(e){}const p=cutv.play();if(p)p.catch(()=>{if(id==cutK){cutv.muted=true;cutv.play().catch(()=>{})}});
   const w=()=>{if(id!=cutK||!cutF)return;const t=cutv.currentTime,el=(performance.now()-t0)/1000;if(!shown&&!cutv.paused&&t>.02&&cutv.videoWidth){shown=1;$('cut').classList.add('on');duck(1)}
-    if(skipB||t>=hit+.42||cutv.ended&&shown||el>4.5)return cutEnd(shown&&!cutv.muted);if(!shown&&el>.9||cutv.error)return cutBack();requestAnimationFrame(w)};requestAnimationFrame(w);return true}
+    if(skipB||t>=hit+.62||cutv.ended&&shown||el>4.5)return cutEnd(shown&&!cutv.muted);if(!shown&&el>.9||cutv.error)return cutBack();requestAnimationFrame(w)};requestAnimationFrame(w);return true}
 function cutOff(){cutK++;cutF=null;$('cut').classList.remove('on');cutv.pause()}
 /* the clip could not start: swing in 3D instead */
 function cutBack(){const f=cutF;cutOff();duck(0);if(f&&st=='swing')swingGo(f)}
