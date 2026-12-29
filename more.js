@@ -6,7 +6,7 @@ const musBuf=new Map(),musName=k=>(TUNES.find(t=>t[0]==k)||[])[1];
 async function musLoad(k){if(musBuf.has(k))return musBuf.get(k);const r=await fetch('media/m'+k+'.mp3');if(!r.ok)throw 0;const d=await r.arrayBuffer(),b=await new Promise((ok,no)=>{const p=ac.decodeAudioData(d,ok,no);if(p&&p.then)p.then(ok,no)});musBuf.clear();musBuf.set(k,b);return b}
 function musStop(){musId++;if(mus){const s=mus;mus=null;s.onended=null;try{s.stop()}catch(e){}}}
 async function musPlay(next){if(!ac)return;musStop();tuneUI();if(song=='soft'||song=='off'){musOn='';return}const id=musId;let k=song;if(k=='mix'){if(!musBag.length)musBag=shuf(['2023','2024','2025','2026'].filter(x=>x!=musOn));k=musBag.pop()}
-  if(!musG){musG=ac.createGain();musG.gain.value=0;const c=ac.createDynamicsCompressor();musG.connect(c).connect(ac.destination)}
+  if(!musG){musG=ac.createGain();musG.gain.value=0;const c=ac.createDynamicsCompressor();musG.connect(c).connect(window.OUT9||ac.destination)}
   try{const b=await musLoad(k);if(id!=musId)return;const s=ac.createBufferSource();s.buffer=b;s.loop=song!='mix';s.connect(musG);s.onended=()=>{if(mus==s)musPlay(1)};s.start();mus=s;musOn=k;tuneUI();nowPlaying()}catch(e){if(id==musId){musOn='';if(next)setTimeout(()=>id==musId&&musPlay(1),15000)}}}
 /* the song steps back for the booth, a clip, a film, a swing on the strike meter, and a big moment */
 const vis=i=>!$(i).hidden;
