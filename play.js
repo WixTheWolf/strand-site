@@ -17,7 +17,7 @@ const h=document.createElement('div');h.innerHTML=`<div id="pop7" aria-live="pol
 const f=document.createElement('div');f.id='fr7';f.hidden=true;f.setAttribute('aria-label','Pure strikes in a row');f.innerHTML=FLM+FLM+FLM;$('who2').after(f)}
 LAY.splice(1,0,'#pop7');LAY.splice(LAY.indexOf('#cgh')+1,0,'#hr7','#cd7');LAY.splice(LAY.indexOf('#say'),0,'#sg7','#fl7t');LAY.push('#fr7','#lvT','#rcH');LAY.splice(LAY.indexOf('#np'),0,'#rcQ','#rcP');
 /* ---------- Who gets the new toys: whoever is holding the phone ---------- */
-const human7=()=>!window.WK&&!(window.RG&&RG())&&st!='title'&&st!='replay'&&!skipB&&!botUp()&&mode!='contest'&&(mode!='fun'||!!FUN&&FUN.t=='speed')&&!aced,spd7=()=>mode=='fun'&&!!FUN&&FUN.t=='speed';
+const human7=()=>!window.WK&&!(window.RG&&RG())&&!(typeof swOK!='undefined'&&swOK())&&st!='title'&&st!='replay'&&!skipB&&!botUp()&&mode!='contest'&&(mode!='fun'||!!FUN&&FUN.t=='speed')&&!aced,spd7=()=>mode=='fun'&&!!FUN&&FUN.t=='speed';
 let popT=0;function pop7(t,c='',ms=1400){const e=$('pop7');e.textContent=t;e.className='on '+c;clearTimeout(popT);popT=setTimeout(()=>{e.className=c},ms)}
 const buzz7=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 let FIRE={},ARM7='',HERO=0,FLY7=null,GATE=null,CART7=null,SAB7=null,SME={},SQ7=null,W07=null,CARDS=[],CX7=[],SGU=new Set();
