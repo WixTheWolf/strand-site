@@ -1,12 +1,12 @@
 /* Playing as the real guys, and the Strand Cup: 20 players, two teams, three days, 60 points */
 /* conditions by hole: degrees, air density, firmness of the fairway, words */
-const COND=[[92,.97,1.2,'firm fairways'],[94,.97,1.2,'firm fairways'],[84,.97,1.1,'desert air'],[101,.95,1.35,'baked fairways'],[97,.96,1.25,'hot and dry'],[88,.92,1.25,'thin air, the ball flies'],[74,1,1,'soft evening air'],[61,1.03,.9,'heavy sea air'],[68,.97,.95,'dew coming down'],[54,.98,1.15,'first light'],[83,.95,1.3,'bone dry and bouncy'],[66,.97,1.2,'last light']];
+const COND=[[92,.97,1.2,'firm fairways'],[94,.97,1.2,'firm fairways'],[84,.97,1.1,'desert air'],[101,.95,1.35,'baked fairways'],[97,.96,1.25,'hot and dry'],[88,.92,1.25,'thin air, the ball flies'],[74,1,1,'soft evening air'],[61,1.03,.9,'heavy sea air'],[68,.97,.95,'dew coming down'],[54,.98,1.15,'first light'],[83,.95,1.3,'bone dry and bouncy'],[66,.97,1.2,'last light'],[79,1,1,'warm sea air'],[91,.94,1.25,'thin canyon air'],[86,.97,1.2,'dry and quick'],[89,.97,1.2,'firm fairways, heavy traffic']];
 const MOWN0=SURF.mown.slice();
 function ground(i){const c=COND[i],on=mode!='contest';AIR=on?c[1]:1;SURF.mown[0]=on?MOWN0[0]*(1+(c[2]-1)*.5):MOWN0[0];SURF.mown[2]=on?MOWN0[2]/c[2]:MOWN0[2]}
 let CUP=null,U=null,skipAll=false,skipFast=0,duffed=0,swN='',swC=null,swT=0,swF=0;
 const FMT=[['Best ball','Two against two. Lowest net ball on each side counts.'],['Scramble','Both guys hit, you take the better one, repeat.'],['Singles','One on one. No partner to blame.']];
 const lastName=()=>{const l=memJ('strand-names')||[];return l.find(n=>n in PRO)||'Wix'};
-let FUNW='';const whoN=()=>mode=='fun'&&FUNW?FUNW:nine()&&RD&&RD.players[RD.turn]?RD.players[RD.turn].name:lastName(),PH=()=>pro(endWho||whoN());
+let FUNW='';const whoN=()=>(mode=='fun'||window.RUN7&&mode=='practice')&&FUNW?FUNW:nine()&&RD&&RD.players[RD.turn]?RD.players[RD.turn].name:lastName(),PH=()=>pro(endWho||whoN());
 /* whoP: are real strengths and flaws in play for this shot */
 const whoP=()=>mode=='cup'||mode=='round'&&RD&&RD.pro&&!botUp(),book=()=>mode=='cup'?CUP:RD;
 const whoR=(n=whoN())=>{const r=pro(n).r.slice(),B=book();if(!B)return r;if(n=='Kane')r[1]=Math.min(84,r[1]+cur*1.6);return r};

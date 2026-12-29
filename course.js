@@ -22,7 +22,12 @@ const HOLES=[
 {name:'Rambling Man',par:4,box:[-145,-265,290,475],pts:[[0,170],[14,50],[-4,-70],[0,-176]],seaL:42,back:48,el:[16,10,12],roll:4,dune:10,gb:[2.7,.4],fb:[[.6,-19],[.68,20]],pin:[-2,3],beach:1,palms:3,t:2,sun:[-.5,.5,-.7],sign:1},
 {name:'Good Morning, Gentlemen',theme:'sands',wide:1,no:1,par:4,box:[-135,-235,310,455],pts:[[0,165],[12,40],[-12,-70],[4,-160]],seaR:86,back:52,el:[21,11,14],roll:10,dune:17,gb:[2.7,.3,4.4],fb:[[.55,-27],[.62,30]],pin:[-3,2],beach:0,palms:0,t:.86,sun:[.42,.20,-.9]},
 {name:'Drivable, Allegedly',theme:'sands',wide:1,no:9,par:4,box:[-135,-180,300,360],pts:[[0,125],[10,30],[-8,-110]],seaL:82,back:50,el:[24,11,15],roll:9,dune:16,gb:[1.6,3.0,.2,4.7],fb:[[.72,-22],[.80,20]],pin:[4,-2],beach:0,palms:0,t:.10,sun:[-.55,.62,-.6]},
-{name:'Eighteen',theme:'sands',wide:1,no:18,par:4,box:[-150,-265,310,520],pts:[[10,195],[-18,60],[16,-60],[0,-180]],seaL:88,back:54,el:[22,11,16],roll:10,dune:18,gb:[2.5,.6,4.2],fb:[[.5,28],[.63,-28]],pin:[2,1],beach:0,palms:0,t:.95,sun:[-.16,.15,-.97]}];
+{name:'Eighteen',theme:'sands',wide:1,no:18,par:4,box:[-150,-265,310,520],pts:[[10,195],[-18,60],[16,-60],[0,-180]],seaL:88,back:54,el:[22,11,16],roll:10,dune:18,gb:[2.5,.6,4.2],fb:[[.5,28],[.63,-28]],pin:[2,1],beach:0,palms:0,t:.95,sun:[-.16,.15,-.97]},
+/* The Wild Four. moat: sea all round the green. bowl: everything rolls to the middle. x7: where carts cross the fairway */
+{name:'Island Time',theme:'desert',wild:1,par:3,box:[-150,-170,300,320],pts:[[0,68],[0,-66]],back:40,el:[13,8,5],roll:2,dune:0,coves:[[0,-58,135,96]],gb:[],fb:[],pin:[2,1],beach:0,palms:2,t:.5,sun:[-.45,.3,-.75]},
+{name:'Jump the Canyon',theme:'red',wild:1,par:4,box:[-150,-180,300,380],pts:[[0,128],[50,22],[4,-112]],back:44,el:[23,13,13],roll:5,dune:12,coves:[[-14,8,40,64]],gb:[2.6,.3],fb:[],pin:[1,1],beach:0,palms:0,t:.66,sun:[-.35,.24,-.85]},
+{name:'The Funnel',theme:'desert',wild:1,bowl:1,par:3,box:[-140,-170,280,320],pts:[[0,66],[0,-68]],seaR:62,back:52,el:[17,9,7],roll:4,dune:9,gb:[],fb:[],pin:[0,0],beach:0,palms:1,t:.2,sun:[-.6,.5,-.65]},
+{name:'Cart Crossing',theme:'desert',wild:1,wide:1,par:4,box:[-150,-215,300,445],pts:[[0,150],[-10,30],[6,-140]],seaL:66,back:50,el:[19,10,11],roll:5,dune:12,gb:[2.7,.3],fb:[[.42,25]],x7:[118,176,232],pin:[-2,2],beach:0,palms:1,t:.35,sun:[-.6,.42,-.7]}];
 for(const h of HOLES){let l=0;for(let i=1;i<h.pts.length;i++)l+=Math.hypot(h.pts[i][0]-h.pts[i-1][0],h.pts[i][1]-h.pts[i-1][1]);h.yds=Math.round(l*YD)}
 HOLES[7].yds=166;
 
@@ -41,7 +46,7 @@ function near(x,z){let b=1e9,lat=0,al=0,ov=0,s=0;const n=PATH.length-1;
   return[lat,al,ov]}
 const at=(al,lat=0)=>{let i=0;while(i<PATH.length-2&&PATH[i+1][2]<al)i++;const p=PATH[i],q=PATH[i+1],l=q[2]-p[2],t=(al-p[2])/l,dx=(q[0]-p[0])/l,dz=(q[1]-p[1])/l;return[p[0]+dx*t*l-dz*lat,p[1]+dz*t*l+dx*lat]};
 const fairW=al=>(hole.wide?25:14.5)+3*Math.sin(al*.03+hole.pts[0][0]);
-const mowD=(x,z)=>{let d=Math.min(hole.own?ell(x,z,4,-71,23,22,.08):ell(x,z,GX+2,GZ+4,23,21,.08),teeD(x,z));
+const mowD=(x,z)=>{let d=Math.min(hole.own?ell(x,z,4,-71,23,22,.08):hole.bowl?ell(x,z,GX,GZ,25,25,.04):ell(x,z,GX+2,GZ+4,23,21,.08),teeD(x,z));
   if(hole.par>3){const[l,a,o]=near(x,z);if(!o)d=Math.min(d,Math.max(Math.abs(l)-fairW(a)-(fbm(x*.04,z*.04)-.47)*7,(58-a)*.7))}return d};
 
 /* Hole 8 is the original contest hole. Its shape must not change: posted distances depend on it. */
@@ -63,7 +68,7 @@ function raw(x,z,lat,al,ov){const o=hole,n=fbm(x*.03+o.par,z*.03),e=(fbm(x*.05+2
   top+=(n-.45)*o.roll*(.45+.75*fw);const inl=(o.seaL&&lat<0)||(o.seaR&&lat>0)?0:1;
   top+=o.dune*(ss(26,85,al2)*inl+ss(20,70,ov)*(o.seaL||o.seaR?0:.6))*(.35+1.3*fbm(x*.022+5,z*.022));
   const gy=o.el[2]+(z-GZ)*-.025+(x-GX)*.015*(o.par==4?-1:1)+Math.sin((x-GX)*.24)*.075+Math.cos((z-GZ)*.3+1)*.06;
-  top=mix(gy,top,ss(.5,17,g));top=mix(o.el[0],top,ss(0,13,tD));top-=(o.cart&&Math.hypot(x-traps[3][0],z-traps[3][1])<16?3.3:1.4)*ss(.3,o.cart?-3.4:-2.6,tr);
+  if(o.bowl){const q=Math.min(26,Math.hypot(x-GX,z-GZ));top=mix(o.el[2]+.0085*q*q,top,ss(9,24,g))}else top=mix(gy,top,ss(.5,17,g));top=mix(o.el[0],top,ss(0,13,tD));top-=(o.cart&&Math.hypot(x-traps[3][0],z-traps[3][1])<16?3.3:1.4)*ss(.3,o.cart?-3.4:-2.6,tr);
   const rk=(fbm(x*.16,z*.16)-.47)*6*ss(9,3,d);let h=mix(-7,top,ss(-1,7+3*n,d+rk*.45));
   if(o.beach){const m=ss(.36,.5,noise(x*.013+4,z*.013)+(o.par==3?.2:.08));h=Math.max(h,mix(-7,clamp(1.2+(d+2)*.16,-7,2.2),m))}
   return[stack(h,x,z,rocks),d]}
