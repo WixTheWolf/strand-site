@@ -16,7 +16,7 @@ const melted=n=>md(n)<20,hum=n=>mode=='cup'&&CUP.humans.includes(n)||mode=='roun
 /* sweet spot on the strike meter, as half its width */
 function zoneW(){if(mode=='fun'&&FUN){if(FUN.t=='drive')return mix(.12,.028,ss(.86,1,carry/(cl.max||1)));if(FUN.t=='drunk')return .10}if(!whoP())return .09;const n=whoN(),r=whoR(),a=cl.a?(cl.n=='Chip'||cl.i>8&&pinDist()<60?r[2]:r[1]):r[2];let k=mix(.62,1.42,ss(38,94,a));const m=md(n);k*=m<20?.6:mix(.82,1.12,m/100);
   if(n=='Kerns'&&cl.i==0&&cl.a)k*=1.35;if(n=='Rhett'&&cl.n=='Chip')k*=1.4;if(n=='Nick'&&book().hot==cur)k*=1.3;if(mode=='cup'){if(n=='P-Mo'&&CUP.day==1)k*=1.3;const s=sideOf(n)=='Wix'?0:1;if(n=='Shaun'&&CUP.pts[s]<CUP.pts[1-s])k*=1.25;if(n=='Matty O.'&&!cl.a)k*=1.3}return .09*k}
-const mE=()=>{const p=mT/mD;let x=p<1?p:Math.max(0,2-p);if(whoP()){const d=drunk(whoN())+(melted(whoN())?1.2:0);if(d)x=clamp(x+Math.sin(mT*11)*.035*d,0,1)}return x*2-1};
+let RGJ=0;const mE=()=>{const p=mT/mD;let x=p<1?p:Math.max(0,2-p);if(RGJ)x=clamp(x+RGJ,0,1);if(whoP()){const d=drunk(whoN())+(melted(whoN())?1.2:0);if(d)x=clamp(x+Math.sin(mT*11)*.035*d,0,1)}return x*2-1};
 let proSpeed=hot=>{if(mode=='fun'&&FUN&&FUN.t=='drunk')return 1-.07*FUN.n;if(!whoP())return 1;const m=md(whoN());return (m<20?.62:mix(.84,1.08,m/100))*(hot?mix(.85,1.1,whoR()[3]/100):1)};
 function meterUI(){const w=zoneW()*100,e=document.querySelectorAll('#mtb u')[1];e.style.width=w+'%';e.style.left=50-w/2+'%'}
 /* what being him does to a full shot */
