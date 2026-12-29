@@ -43,13 +43,15 @@ function lookDraw(dt){if(!FX.on||!rtM){gl.render(scene,cam);return}
 
 /* ---------- The real swings: his own footage, then the ball ---------- */
 /* seconds into each clip when the club meets the ball */
-const SWT={wix:[1.45,1.45],nick:[1.45,0.67],tonyschroe:[1.45,1.45],fred:[1.45],kev:[1.45,1.45],rhett:[1.45,1.21],jbone:[1.08],pmo:[1.4],gord:[1.45],darcy:[1.3],hummel:[0.74],blonski:[1.45],drew:[1.45,1.45],kane:[1.45,1.45],mattyo:[1.45,1.45],brett:[1.45,1.45]};
+const SWT={wix:[1.45,1.45],nick:[1.45,0.67],tonyschroe:[1.45,1.45],fred:[1.45],kev:[1.45,1.45],rhett:[1.45,1.21],jbone:[1.08],pmo:[1.45],gord:[1.45],darcy:[1.3],hummel:[0.74],blonski:[1.45],drew:[1.45,1.4],kane:[1.45,1.45],mattyo:[1.45,1.45],brett:[1.45,1.45]};
+/* P-Mo is the white shirt and olive shorts, Drew the light blue hat */
+const swFile=(k,n)=>'sw_'+({pmo0:'pmo5',drew1:'drew5'}[k+n]||k+n)+'.mp4';
 let swMode=0,cutHit=0,cutF=null,cutK=0,cutOkd=0;try{swMode=clamp(+(localStorage.getItem('strand-real')||0)||0,0,2)}catch(e){}
 const cutv=$('cutv'),swKey=n=>n.toLowerCase().replace(/[^a-z]/g,''),cutTurn={},SWM=['tee shots','every full shot','off'];
 const swL=()=>{$('mRl').textContent='Real swings: '+SWM[swMode]};swL();$('mRl').onclick=()=>{swMode=(swMode+1)%3;try{localStorage.setItem('strand-real',String(swMode))}catch(e){}swL()};
 const cutWant=()=>{if(mode=='fun'&&(!FUN||FUN.t!='drive'||FUN.n))return null;if(swMode==2||calm||mode=='contest'||!cl||!cl.a||cl.n=='Chip'||window.__hold&&!window.__cut)return null;if(swMode==0&&shots>0)return null;if(swMode==1&&shots>0&&carry<45)return null;const k=swKey(whoN());return SWT[k]?k:null};
 /* have the next man's clip downloaded before he swings */
-function cutLoad(){const k=cutWant();if(!k||cutF)return;const n=(cutTurn[k]||0)%SWT[k].length,u='media/sw_'+k+n+'.mp4';if(cutv.dataset.u!=u){cutv.dataset.u=u;cutv.preload='auto';cutv.src=u;cutv.load()}}
+function cutLoad(){const k=cutWant();if(!k||cutF)return;const n=(cutTurn[k]||0)%SWT[k].length,u='media/'+swFile(k,n);if(cutv.dataset.u!=u){cutv.dataset.u=u;cutv.preload='auto';cutv.src=u;cutv.load()}}
 function cutPrime(){cutv.muted=true;cutv.src='media/sw_wix0.mp4';cutv.dataset.u='';const p=cutv.play();if(p)p.then(()=>{if(!cutF)cutv.pause()}).catch(()=>{});cutv.muted=false}
 /* returns true if the real swing is on screen; go() launches the ball */
 function cutGo(go){const k=cutWant();if(!k)return false;cutLoad();const n=(cutTurn[k]||0)%SWT[k].length,hit=SWT[k][n],id=++cutK,nm=whoN(),t0=performance.now();let shown=0;cutTurn[k]=(cutTurn[k]||0)+1;cutF=go;sw.fn=null;sw.ph='hold';
