@@ -57,3 +57,14 @@ const upF=update;let q9t=0;update=function(dt){upF(dt);roll9();if((q9t+=dt)>.2){
     if(RA9%3==1){/* chasing it in */cp.set(r.x-ux*9,Math.max(r.y+2.6,ht(r.x-ux*9,r.z-uz*9)+1.6),r.z-uz*9);ct.set(r.x+ux*7,r.y-1.2,r.z+uz*7);cam.fov=cam.aspect<1?54:42}
     else{/* from the side, long lens */const m=rec[Math.min(rec.length-1,l0+120)],w=isL(whoN())?-1:1,x=m.x-uz*24*w,z=m.z+ux*24*w;cp.set(x,Math.max(ht(x,z),0)+2.2,z);ct.set(r.x,r.y+.1,r.z);cam.fov=cam.aspect<1?34:24}
     safe(cp);cam.updateProjectionMatrix();cam.position.copy(cp);cam.lookAt(ct)}};
+/* Goo Shaaawww: Shaun's request. The call goes out while a good tee shot is still in the air */
+const GOO={on:0,b:null,last:'',n:0},GOOT=['Goo shaaawww!','Gooooo shaaaawww!','Ooh... goo shaaawww!','Goo shaww.'];
+function gooLoad(){if(GOO.on||!ac)return;GOO.on=1;for(const k of['b0','b1','b2','r0'])fetch('talk/goo'+k+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(d=>ac.decodeAudioData(d,x=>{fxB['goo'+k]=x},()=>{})).catch(()=>{})}
+function gooSim(){const q={...b},T=trees;if(b.ghost)trees=[];let n=0;while(!q.done&&n++<9000)step(q,gw);trees=T;return q}
+function gooGood(q){if(q.done=='water')return false;const s=surf(q.x,q.z),w=Math.hypot(q.x-prev.x,q.z-prev.z),d=Math.hypot(q.x-PIN.x,q.z-PIN.z),l=Math.hypot(PIN.x-prev.x,PIN.z-prev.z);return q.done=='in'||(hole.par>3?(s=='mown'||s=='green')&&w>Math.min(l*.45,180):s=='green'&&d*3.281<34)}
+function gooPlay(k){const x=fxB[k];if(!x||!ac||ac.state!='running'||muted)return 0;tkPlay.id=(tkPlay.id||0)+1;tkStop();const s=ac.createBufferSource(),g=ac.createGain();s.buffer=x;g.gain.value=1.15;s.connect(g).connect(tkOut());s.start();tkN=s;tkEnd=ac.currentTime+x.duration;duck(1);s.onended=()=>{if(tkN==s){tkN=null;if(!$('tv').classList.contains('on'))duck(0)}};return 1}
+function gooSay(real){const K=real?['r0']:['b0','b1','b2'].filter(k=>k!=GOO.last),k=K[Math.random()*K.length|0],i=['b0','b1','b2','r0'].indexOf(k);GOO.last=k;GOO.n++;
+  gooPlay('goo'+k);
+  const o=RGF;RGF=1;try{say(null,GOOT[i],2600)}finally{RGF=o}$('sayN').textContent=real?'Real voice, stretched. Pasatiempo 2025':'Up in the booth'}
+const drGoo=draw;draw=function(dt){drGoo(dt);if(st!='fly'){if(st=='aim'&&!GOO.on)gooLoad();return}if(b===GOO.b||!b||!cl||!cl.a||shots!=1||skipB||CLU||!/^(round|cup|practice)$/.test(mode)||RM&&!(RM.d&&/tee|drive|hole/.test(RM.d.k)))return;
+  gooLoad();if((b.t||0)<.55)return;GOO.b=b;let ok=false;try{ok=gooGood(gooSim())}catch(e){}if(ok&&Math.random()<(bot?.35:.8))gooSay(GOO.n%4==2)};
