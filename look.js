@@ -43,7 +43,7 @@ function lookDraw(dt){if(!FX.on||!rtM){gl.render(scene,cam);return}
 
 /* ---------- The real swings: his own footage, then the ball ---------- */
 /* seconds into each clip when the club meets the ball */
-const SWT={wix:[1.45,1.45],nick:[1.45,0.67],tonyschroe:[1.45,1.45],fred:[1.45],kev:[1.45,1.45],rhett:[1.45,1.21],jbone:[1.08],pmo:[1.45],gord:[1.45],darcy:[1.3],hummel:[0.74],blonski:[1.45],drew:[1.45,1.4],kane:[1.45,1.45],mattyo:[1.45,1.45],brett:[1.45,1.45]};
+const SWT={wix:[1.45,1.45],nick:[1.45,0.67],tonyschroe:[1.45,1.45],fred:[1.45],kev:[1.45,1.45],rhett:[1.45,1.21],jbone:[1.08],pmo:[1.45],gord:[1.45],darcy:[1.3],hummel:[0.74],blonski:[1.45],drew:[1.45,1.4],kane:[1.45,1.45],mattyo:[1.45,1.45],brett:[1.45,1.45],duke:[1.6]};
 /* P-Mo is the white shirt and olive shorts, Drew the light blue hat */
 const swFile=(k,n)=>'sw_'+({pmo0:'pmo5',drew1:'drew5'}[k+n]||k+n)+'.mp4';
 let swMode=0,cutHit=0,cutF=null,cutK=0,cutOkd=0;try{swMode=clamp(+(localStorage.getItem('strand-real')||0)||0,0,2)}catch(e){}
