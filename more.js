@@ -5,12 +5,15 @@ let song=mem('strand-song')||'mix',songV=+(mem('strand-songv')??.7),mus=null,mus
 const musBuf=new Map(),musName=k=>(TUNES.find(t=>t[0]==k)||[])[1];
 async function musLoad(k){if(musBuf.has(k))return musBuf.get(k);const r=await fetch('media/m'+k+'.mp3');if(!r.ok)throw 0;const d=await r.arrayBuffer(),b=await new Promise((ok,no)=>{const p=ac.decodeAudioData(d,ok,no);if(p&&p.then)p.then(ok,no)});musBuf.clear();musBuf.set(k,b);return b}
 function musStop(){musId++;if(mus){const s=mus;mus=null;s.onended=null;try{s.stop()}catch(e){}}}
+/* the music has its own way out, so a film can silence the course and keep the song */
+let musOut=null;function musBus(){if(musG||!ac)return;musG=ac.createGain();musG.gain.value=0;const c=ac.createDynamicsCompressor();c.threshold.value=-14;c.ratio.value=5;const l=ac.createDynamicsCompressor();l.threshold.value=-4;l.knee.value=2;l.ratio.value=18;l.attack.value=.002;l.release.value=.1;musOut=ac.createGain();musG.connect(c).connect(l).connect(musOut).connect(ac.destination)}
+let musAt=0;const DROP9={2023:8,2024:7.6,2025:16,2026:20};
 async function musPlay(next){if(!ac)return;musStop();tuneUI();if(song=='soft'||song=='off'){musOn='';return}const id=musId;let k=song;if(k=='mix'){if(!musBag.length)musBag=shuf(['2023','2024','2025','2026'].filter(x=>x!=musOn));k=musBag.pop()}
-  if(!musG){musG=ac.createGain();musG.gain.value=0;const c=ac.createDynamicsCompressor();musG.connect(c).connect(window.OUT9||ac.destination)}
-  try{const b=await musLoad(k);if(id!=musId)return;const s=ac.createBufferSource();s.buffer=b;s.loop=song!='mix';s.connect(musG);s.onended=()=>{if(mus==s)musPlay(1)};s.start();mus=s;musOn=k;tuneUI();nowPlaying()}catch(e){if(id==musId){musOn='';if(next)setTimeout(()=>id==musId&&musPlay(1),15000)}}}
+  musBus();
+  try{const b=await musLoad(k);if(id!=musId)return;const s=ac.createBufferSource();s.buffer=b;s.loop=song!='mix';s.connect(musG);s.onended=()=>{if(mus==s)musPlay(1)};const q9=musAt;s.start(0,q9?DROP9[k]||0:0);musAt=0;mus=s;musOn=k;tuneUI();if(!q9)nowPlaying()}catch(e){if(id==musId){musOn='';if(next)setTimeout(()=>id==musId&&musPlay(1),15000)}}}
 /* the song steps back for the booth, a clip, a film, a swing on the strike meter, and a big moment */
 const vis=i=>!$(i).hidden;
-function musLevel(){if(!musG||!ac)return;const f=vis('film')&&!$('film').classList.contains('out')&&!$('fv').muted&&!$('film').classList.contains('fly'),v=muted||f||vis('show')?0:$('tv').classList.contains('on')?.10:tkBusy()?.24:st=='meter'?.5:st=='race'?.75:1;musG.gain.setTargetAtTime(v*songV*.62,ac.currentTime,v<.5?.07:.45)}
+function musLevel(){if(!musG||!ac)return;const c=window.cineS?cineS():0,v=muted||c==1?0:c==2||c==3?(window.cineDuck?.4:3.6)*Math.max(1,songV?.6/songV:0):c>3?.30:tkBusy()?.24:st=='meter'?.5:st=='race'?.75:1;musG.gain.setTargetAtTime(v*songV*.62*(typeof VCE!='undefined'&&VCE.dk?.28:1),ac.currentTime,c||v<.5?.07:.45)}
 setInterval(musLevel,120);
 const audio9=audio;audio=function(){const n=!ac;audio9();if(n&&ac)musPlay()};
 let npT=0;function nowPlaying(){const e=$('np');e.textContent='';const b=document.createElement('b');b.textContent=musName(musOn);e.append('\u266A ',b,' by Drew');e.classList.add('on');clearTimeout(npT);npT=setTimeout(()=>e.classList.remove('on'),4200)}
