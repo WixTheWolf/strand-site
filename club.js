@@ -89,7 +89,7 @@ $('swOff').onclick=()=>{SWMq=0;if(swNet)swNet.close();swNet=null;swNOK=0;SWP.cle
 const updW=update;update=function(dt){updW(dt);document.body.classList.toggle('swg',swOK());if(!SWMq)return;const now=performance.now();if(swUp()){SWTq+=dt;if(!SWN)swPlan();if(SWMq==1){swRd.mode=SWN.m;swRd.name=whoN();if(SWTq>2.2&&SWTq-dt<=2.2&&swRd.s=='up'){$('tip').textContent='Point the top of the phone at the ball. '+swSize()+'.';show('tip',true)}}else if(SWst&&now-SWt9>2500){SWst='';tvC(null)}}
   else if(SWMq==1&&!$('phO').hidden)show('phO',false);
   /* nobody has a free hand, so the next hole comes by itself */
-  if(swOK()&&(st=='end'&&!$('end').hidden||!$('cardS').hidden&&mode=='round'&&RD&&RD.hole<9)&&!swLong()){SWQ9+=dt;if(SWQ9>9){SWQ9=0;swNext()}}else SWQ9=0;
+  if(swOK()&&(st=='end'&&!$('end').hidden||!$('cardS').hidden&&mode=='round'&&RD&&RD.hole<endR())&&!swLong()){SWQ9+=dt;if(SWQ9>9){SWQ9=0;swNext()}}else SWQ9=0;
   if(SWMq==2){swQ+=dt;if(swQ>.2){swQ=0;for(const[k,p]of SWP)if(now-p.at>16000){SWP.delete(k);toastSW((p.n||'A phone')+' dropped off');swUI()}if(!SWst||!swUp())tvC(null);show('tvK',st!='title');const j=JSON.stringify(swSnap());if(swNet&&(j!=SWL||now-SWLt>2500)){SWL=j;SWLt=now;swNet.send(JSON.parse(j))}}}};let SWQ9=0;
 const homW=home;home=function(){homW();show('tSw',ONL);show('tvC',false);show('phO',false);SWN=null;if($('tSw').previousElementSibling!=$('tR')&&$('tR'))$('tR').after($('tSw'));if(SWMq==2){swUI();show('swS',true)}};
 if(!ONL)$('tSw').hidden=true;else if(st!='title')$('tSw').hidden=true;

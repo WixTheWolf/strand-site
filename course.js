@@ -36,7 +36,7 @@ const PIN={x:0,z:0},TEE={x:0,z:0};let GX=0,GZ=0;
 const bil=(A,x,z)=>{const u=clamp((x-X0)/CX,0,NX-.001),v=clamp((z-Z0)/CZ,0,NZ-.001),i=u|0,j=v|0,a=u-i,b=v-j,k=j*(NX+1)+i,q=k+NX+1;return(A[k]*(1-a)+A[k+1]*a)*(1-b)+(A[q]*(1-a)+A[q+1]*a)*b};
 const ht=(x,z)=>bil(H,x,z),coast=(x,z)=>bil(DG,x,z),latAt=(x,z)=>bil(LAT,x,z);
 const grad=(x,z)=>[ht(x+.5,z)-ht(x-.5,z),ht(x,z+.5)-ht(x,z-.5)];
-const greenD=(x,z)=>ell(x,z,GX,GZ,14,12.5,.09);
+const greenD=(x,z)=>hole.gr?ell(x,z,GX,GZ,hole.gr[0],hole.gr[1],.07):ell(x,z,GX,GZ,14,12.5,.09);
 const trapD=(x,z)=>{let d=99;for(const b of traps)d=Math.min(d,ell(x,z,...b,.13));return d};
 const teeD=(x,z)=>{const a=Math.abs(x-TEE.x)-4.5,b=Math.abs(z-TEE.z-1)-6.5;return Math.hypot(Math.max(a,0),Math.max(b,0))+Math.min(Math.max(a,b),0)-1};
 /* nearest point on the playing line: signed offset (left negative), distance along, distance past either end */
@@ -45,9 +45,9 @@ function near(x,z){let b=1e9,lat=0,al=0,ov=0,s=0;const n=PATH.length-1;
     if(d<b-1e-9){b=d;const cr=(dx*(z-p[1])-dz*(x-p[0]))/l,end=(i==0&&t<0)||(i==n-1&&t>1);lat=end?cr:(cr<0?-d:d);al=s+c*l;ov=end?(t<0?-t:t-1)*l:0}s+=l}
   return[lat,al,ov]}
 const at=(al,lat=0)=>{let i=0;while(i<PATH.length-2&&PATH[i+1][2]<al)i++;const p=PATH[i],q=PATH[i+1],l=q[2]-p[2],t=(al-p[2])/l,dx=(q[0]-p[0])/l,dz=(q[1]-p[1])/l;return[p[0]+dx*t*l-dz*lat,p[1]+dz*t*l+dx*lat]};
-const fairW=al=>(hole.wide?25:14.5)+3*Math.sin(al*.03+hole.pts[0][0]);
-const mowD=(x,z)=>{let d=Math.min(hole.own?ell(x,z,4,-71,23,22,.08):hole.bowl?ell(x,z,GX,GZ,25,25,.04):ell(x,z,GX+2,GZ+4,23,21,.08),teeD(x,z));
-  if(hole.par>3){const[l,a,o]=near(x,z);if(!o)d=Math.min(d,Math.max(Math.abs(l)-fairW(a)-(fbm(x*.04,z*.04)-.47)*7,(58-a)*.7))}return d};
+const fairW=al=>(hole.fw||(hole.wide?25:14.5))+3*Math.sin(al*.03+hole.pts[0][0]);
+const mowD=(x,z)=>{let d=Math.min(hole.own?ell(x,z,4,-71,23,22,.08):hole.bowl?ell(x,z,GX,GZ,25,25,.04):hole.gr?ell(x,z,GX+2,GZ+4,hole.gr[0]+11,hole.gr[1]+11,.07):ell(x,z,GX+2,GZ+4,23,21,.08),teeD(x,z));if(hole.ma)for(const m of hole.ma)d=Math.min(d,ell(x,z,...m,.06));
+  if(hole.par>3){const[l,a,o]=near(x,z);if(!o)d=Math.min(d,Math.max(Math.abs(l)-fairW(a)-(fbm(x*.04,z*.04)-.47)*7,(58-a)*.7))}if(hole.ms)for(const m of hole.ms)d=Math.max(d,Math.min(-ell(x,z,...m,.10),greenD(x,z)-6,teeD(x,z)-4));return d};
 
 /* Hole 8 is the original contest hole. Its shape must not change: posted distances depend on it. */
 const coast8=(x,z)=>{const c=ss(67,45,z)*ss(-50,-22,z),n=(fbm(x*.05+20,z*.05)-.47)*26,a=(x+27-66*c+n)/(1+1.1*Math.sin(c*Math.PI)),b=z+113+n*.7,k=clamp(.5+.5*(b-a)/14,0,1);return mix(b,a,k)-14*k*(1-k)};
@@ -64,11 +64,11 @@ function raw(x,z,lat,al,ov){const o=hole,n=fbm(x*.03+o.par,z*.03),e=(fbm(x*.05+2
   const g=greenD(x,z),tD=teeD(x,z),tr=trapD(x,z);d=Math.max(d,11-g*.9,9-tD*.9);
   cut(Math.min(x-X0,X0+W-x,z-Z0,Z0+L-z)-12+e*.4);
   const u=al/PLEN,al2=Math.abs(lat),fw=ss(12,34,al2);
-  let top=u<.5?mix(o.el[0],o.el[1],ss(0,.5,u)):mix(o.el[1],o.el[2],ss(.5,1,u));
-  top+=(n-.45)*o.roll*(.45+.75*fw);const inl=(o.seaL&&lat<0)||(o.seaR&&lat>0)?0:1;
-  top+=o.dune*(ss(26,85,al2)*inl+ss(20,70,ov)*(o.seaL||o.seaR?0:.6))*(.35+1.3*fbm(x*.022+5,z*.022));
-  const gy=o.el[2]+(z-GZ)*-.025+(x-GX)*.015*(o.par==4?-1:1)+Math.sin((x-GX)*.24)*.075+Math.cos((z-GZ)*.3+1)*.06;
-  if(o.bowl){const q=Math.min(26,Math.hypot(x-GX,z-GZ));top=mix(o.el[2]+.0085*q*q,top,ss(9,24,g))}else top=mix(gy,top,ss(.5,17,g));top=mix(o.el[0],top,ss(0,13,tD));top-=(o.cart&&Math.hypot(x-traps[3][0],z-traps[3][1])<16?3.3:1.4)*ss(.3,o.cart?-3.4:-2.6,tr);
+  let top=u<.5?mix(o.el[0],o.el[1],ss(0,.5,u)):mix(o.el[1],o.el[2],ss(.5,1,u));if(o.cm)top+=clamp(lat,-34,34)*o.cm*ss(20,60,al)*ss(0,40,PLEN-al);if(o.hl)for(const[a,c,r,s,q]of o.hl){const e=((x-a)/r)**2+((z-c)/s)**2;if(e<9)top+=q*Math.exp(-e*1.4)}if(o.rv)for(const[a,c,r,s,q]of o.rv)top-=q*ss(2,-9,ell(x,z,a,c,r,s,.16));
+  top+=(n-.45)*o.roll*(.45+.75*fw)*(o.gr?ss(6,40,g+3)*.6+.4:1);const inl=(o.seaL&&lat<0)||(o.seaR&&lat>0)?0:1;
+  top+=o.dune*(ss(o.fw?o.fw+6:26,o.fw?o.fw+66:85,al2)*inl+ss(20,70,ov)*(o.seaL||o.seaR?0:.6))*(.35+1.3*fbm(x*.022+5,z*.022));
+  const gy=o.gy?o.el[2]+o.gy(x-GX,z-GZ):o.el[2]+(z-GZ)*-.025+(x-GX)*.015*(o.par==4?-1:1)+Math.sin((x-GX)*.24)*.075+Math.cos((z-GZ)*.3+1)*.06;
+  if(o.bowl){const q=Math.min(26,Math.hypot(x-GX,z-GZ));top=mix(o.el[2]+.0085*q*q,top,ss(9,24,g))}else top=mix(gy,top,ss(.5,o.gb9||17,g));top=mix(o.el[0],top,ss(0,13,tD));top-=(o.cart&&Math.hypot(x-traps[3][0],z-traps[3][1])<16?3.3:1.4)*ss(.3,o.cart?-3.4:-2.6,tr);
   const rk=(fbm(x*.16,z*.16)-.47)*6*ss(9,3,d);let h=mix(-7,top,ss(-1,7+3*n,d+rk*.45));
   if(o.beach){const m=ss(.36,.5,noise(x*.013+4,z*.013)+(o.par==3?.2:.08));h=Math.max(h,mix(-7,clamp(1.2+(d+2)*.16,-7,2.2),m))}
   return[stack(h,x,z,rocks),d]}
@@ -80,7 +80,8 @@ function layHole(i){
   for(let k=0;k<n-1;k++)for(let s=0;s<(n>2?8:1);s++){const t=s/8,a=p[Math.max(0,k-1)],b=p[k],d=p[k+1],e=p[Math.min(n-1,k+2)],f=q=>.5*(2*b[q]+(d[q]-a[q])*t+(2*a[q]-5*b[q]+4*d[q]-e[q])*t*t+(3*b[q]-a[q]-3*d[q]+e[q])*t*t*t);c.push([f(0),f(1)])}
   c.push([...p[n-1]]);let l=0;c.forEach((q,k)=>{if(k)l+=Math.hypot(q[0]-c[k-1][0],q[1]-c[k-1][1]);q[2]=l});PATH=c;PLEN=l;
   [TEE.x,TEE.z]=p[0];[GX,GZ]=p[n-1];PIN.x=GX+hole.pin[0];PIN.z=GZ+hole.pin[1];
-  traps=hole.own?[[-13,-60,6,4],[10,-56,6.5,3.6],[22,-74,4,6.5],[-4,-93,7,3.2]]:[...hole.gb.map((a,k)=>[GX+Math.cos(a)*22,GZ+Math.sin(a)*19.5,5+k%2*1.5,3.8+(k+1)%2*1.2]),...hole.fb.map(([f,s],k)=>{const q=at(f*PLEN,s);return hole.cart?[q[0],q[1],9,8.5]:[q[0],q[1],4.6,6.5+k%2]})];
+  if(hole.lay)hole.lay();
+  traps=hole.bk?hole.bk:hole.own?[[-13,-60,6,4],[10,-56,6.5,3.6],[22,-74,4,6.5],[-4,-93,7,3.2]]:[...hole.gb.map((a,k)=>[GX+Math.cos(a)*22,GZ+Math.sin(a)*19.5,5+k%2*1.5,3.8+(k+1)%2*1.2]),...hole.fb.map(([f,s],k)=>{const q=at(f*PLEN,s);return hole.cart?[q[0],q[1],9,8.5]:[q[0],q[1],4.6,6.5+k%2]})];
   rocks=[];if(!hole.own&&!hole.theme)for(let k=0;k<9;k++){const s=hole.seaL&&(!hole.seaR||rnd()<.5)?-1:1,m=(s<0?hole.seaL:hole.seaR)||60,q=at(rnd()*PLEN*1.05,s*(m+22+rnd()*48)),r=3.5+rnd()*5.5;if(teeD(...q)>40&&greenD(...q)>32&&near(...q)[0]*s>m+12)rocks.push([q[0],q[1],r,4+r*1.6*(.5+rnd())])}
   const T=(NX+1)*(NZ+1);H=new Float32Array(T);DG=new Float32Array(T);LAT=new Float32Array(T);
   for(let j=0,k=0;j<=NZ;j++)for(let a=0;a<=NX;a++,k++){const x=X0+a*CX,z=Z0+j*CZ,q=near(x,z),r=hole.own?raw8(x,z):raw(x,z,...q);H[k]=r[0];DG[k]=r[1];LAT[k]=q[0]}
@@ -105,6 +106,8 @@ const SURF={green:[.34,.62,.085],mown:[.36,.6,.16],rough:[.22,.45,.42],sand:[.04
 let AIR=1;/* a raised target, as in the cooler challenge */let TYO=0;let real=true;const setReal=v=>{real=v;SURF.green[2]=v?.072:.085};
 const pinY=()=>ht(PIN.x,PIN.z);
 const mk=(p,v,spin)=>({x:p.x,y:p.y,z:p.z,vx:v.x,vy:v.y,vz:v.z,spin,air:true,done:'',t:0,hit:0,ev:''});
+/* dry canyons: nobody plays out of one. Down there is a penalty, the same as the river */
+const inCan=(x,z)=>!!hole.rv&&hole.rv.some(r=>ell(x,z,r[0],r[1],r[2],r[3],.16)<-3.5);
 function step(b,w=wind){
   b.t+=DT;b.ev='';const dx=b.x-PIN.x,dz=b.z-PIN.z,dp=Math.hypot(dx,dz);
   if(b.air){
@@ -119,7 +122,7 @@ function step(b,w=wind){
     const g=ht(b.x,b.z);
     if(dp<.13&&b.y-g<2.6&&!b.pin){b.pin=1;b.vx*=-.12;b.vz*=-.12;b.vy*=.3;b.ev='pin'}
     if(g<0&&b.y<=0){b.y=0;b.done='water';return b}
-    if(b.y<=g+R){
+    if(b.y<=g+R){if(hole.rv&&inCan(b.x,b.z)){b.done='water';b.dry=1;return b}
       b.y=g+R;const[gx,gz]=grad(b.x,b.z),nl=Math.hypot(gx,1,gz),nx=-gx/nl,ny=1/nl,nz=-gz/nl,vn=b.vx*nx+b.vy*ny+b.vz*nz;
       if(vn<0){const S=SURF[surf(b.x,b.z)],f=b.hit?S[1]:S[1]*(1-.38*Math.min(b.spin,1.4));let e=S[0];
         const tx=b.vx-vn*nx,ty=b.vy-vn*ny,tz=b.vz-vn*nz;b.hit++;b.ev='land';b.vol=-vn;b.spin*=.4;
@@ -136,7 +139,7 @@ function step(b,w=wind){
     if(n<.02&&Math.hypot(gx,gz)*G<=mu*1.02){b.done='rest';return b}
     b.x+=b.vx*DT;b.z+=b.vz*DT;const g=ht(b.x,b.z);
     if(g<b.y-R-.12){b.air=true;b.vy=0}else b.y=g+R;
-    if(g<0){b.done='water';b.y=0}
+    if(g<0){b.done='water';b.y=0}else if(hole.rv&&inCan(b.x,b.z)){b.done='water';b.dry=1}
   }
   if(b.t>45)b.done='rest';
   if(b.x<X0+3||b.x>X0+W-3||b.z<Z0+3||b.z>Z0+L-3)b.done='water';
@@ -161,5 +164,5 @@ function speedFor(p,yaw,carry,c){
 /* where to drop after the sea takes one: the last dry spot, brought back toward the fairway */
 function dropSpot(rec,prev){
   if(hole.own||hole.par==3)return prev;for(let i=rec.length-1;i>0;i-=4){const r=rec[i];if(ht(r.x,r.z)<2||coast(r.x,r.z)<1)continue;
-    let[la,al]=near(r.x,r.z);for(let k=0;k<14;k++){const[x,z]=at(al,la),g=grad(x,z);if(coast(x,z)>9&&trapD(x,z)>1&&Math.hypot(...g)<.3&&greenD(x,z)>3&&!trees.some(t=>Math.hypot(t[0]-x,t[1]-z)<4))return{x,y:ht(x,z)+R,z};la*=.82}}
+    let[la,al]=near(r.x,r.z);for(let k=0;k<14;k++){const[x,z]=at(al,la),g=grad(x,z);if(!inCan(x,z)&&coast(x,z)>9&&trapD(x,z)>1&&Math.hypot(...g)<.3&&greenD(x,z)>3&&!trees.some(t=>Math.hypot(t[0]-x,t[1]-z)<4))return{x,y:ht(x,z)+R,z};la*=.82}}
   return prev}

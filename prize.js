@@ -40,7 +40,7 @@ const sqP=squadUI;squadUI=function(){sqP();if($('squad').dataset.m=='cup')return
 const meUp=()=>mode=='fun'||mode=='contest'||!botUp();
 const hoP=holeOut;holeOut=function(n,pre=''){const me=meUp(),d=n-hole.par,ok=me&&!aced;hoP(n,pre);if(!ok)return;pzAdd('hole');if(pre=='Picked up. ')return;if(d==0)pzAdd('par');if(d==-1)pzAdd('bird');if(d<=-2||n==1)pzAdd('eag')};
 const ceP=cupEnd;cupEnd=function(){const L=(U||[]).filter(u=>u.who.some(n=>CUP.humans.includes(n))).map(u=>u.score&&!u.fold&&!(u.up&&u.score>hole.par+4)?u.score:0),p=hole.par;ceP();for(const s of L){pzAdd('hole');if(!s)continue;if(s==p)pzAdd('par');if(s==p-1)pzAdd('bird');if(s<=p-2)pzAdd('eag')}
-  if(four()&&CUP.hole>=3&&!CUP.pz){CUP.pz=1;const c=CUP.cash,m=CUP.me;if(CUP.G.every(n=>n==m||c[m]>c[n]))pzAdd('four');if(m!='Lowell'&&CUP.G.includes('Lowell')&&bossOK()){if(c[m]>c.Lowell)pzAdd('low');else CUP.lost=1}}};
+  if(four()&&CUP.hole>=n4()&&!CUP.pz){CUP.pz=1;const c=CUP.cash,m=CUP.me;if(CUP.G.every(n=>n==m||c[m]>c[n]))pzAdd('four');if(m!='Lowell'&&CUP.G.includes('Lowell')&&bossOK()){if(c[m]>c.Lowell)pzAdd('low');else CUP.lost=1}}};
 const fiP=finish;finish=function(){const me=meUp()&&!skipB,h=b.done,a=cl&&cl.a,w=Math.hypot(b.x-prev.x,b.z-prev.z),s1=shots==1&&mode!='fun'&&mode!='contest'&&hole.par>3;const s=surf(b.x,b.z);fiP();if(!me)return;if(h=='water')pzAdd('wet');if(h=='in'&&!a&&w*3.281>=20&&mode!='fun')pzAdd('long');if(s1&&a&&h!='water'&&(s=='mown'||s=='green'))pzAdd('fw')};
 const feP=funEnd;funEnd=function(...a){const w=FUN&&FUN.t=='race'&&FUN.win;feP(...a);if(w)pzAdd('race')};
 /* ---------- Lowell: three holes, for money ---------- */

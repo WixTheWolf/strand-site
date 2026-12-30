@@ -127,7 +127,7 @@ function light(h){const k=clamp(h.t,0,1),n=h.t>1;SKY.set.forEach((c,i)=>{const a
   uni.uRo.value[0].set(...TH[0]);uni.uRo.value[1].set(...TH[1]);uni.uRk.value[0].set(...TH[2]);uni.uRk.value[1].set(...TH[3]);uni.uSa.value.set(...TH[4]);uni.uGt.value.set(...TH[5]);uni.uHill.value.set(...TH[6]);uni.uDes.value=h.theme?1:0;
   uni.uSun.value.set(...h.sun).normalize();uni.uNt.value=n?1:0;uni.uCl.value=n?0:mix(.85,.45,k);uni.uFog.value=n?.75:mix(.55,1,k);glow.material.color.setRGB(...(n?[.10,.12,.2]:[mix(.55,1,k),mix(.62,1,k),mix(.8,1,k)]))}
 /* put the real place on the horizon */
-function venue(i){const J=PANS[i+1],t=J&&PIC['pan'+(i+1)];uni.uPn.value.set(t?1:0,1,1,.6);uni.uHz.value.w=0;if(!t)return;uni.uPan.value=t;uni.uPn.value.set(1,J.n,57.2958/J.deg,.62);uni.uHill.value.set(0,0);
+function venue(i){const p9=HOLES[i].pan||i+1,J=PANS[p9],t=J&&PIC['pan'+p9];uni.uPn.value.set(t?1:0,1,1,.6);uni.uHz.value.w=0;if(!t)return;uni.uPan.value=t;uni.uPn.value.set(1,J.n,57.2958/J.deg,.62);uni.uHill.value.set(0,0);
   const k=uni.uK.value,m=(a,b,f)=>{a.x=mix(a.x,b[0],f);a.y=mix(a.y,b[1],f);a.z=mix(a.z,Math.min(b[2],1.7),f)};m(k[0],J.lo,.75);m(k[1],J.lo,.35);m(k[2],J.top,.8);m(k[3],J.top,.5);m(k[4],[J.top[0]*.45,J.top[1]*.55,J.top[2]*.72],.75);
   uni.uHz.value.set(...[0,1,2].map(c=>mix(J.hz[c],[.62,.66,.72][c]*(i==6?[1.5,.75,.45][c]:1),.42)),.9)}
 async function buildHole(i,say=()=>{}){
@@ -140,7 +140,7 @@ const M_bead=mat(`uniform float uFlagH;attribute vec3 dv;attribute float sl;vary
 let gridM=[];const gridV=v=>{for(const m of gridM)m.visible=!!v};
 function slopeGrid(){
   const P=[],S=[],B=[],D=[],E=[];
-  for(let j=-16;j<=16;j++)for(let i=-18;i<=18;i++){const x=GX+i,z=GZ+j;if(greenD(x,z)>.2)continue;const y=ht(x,z);
+  const ga=hole.gr?Math.ceil(hole.gr[0]*1.15)+2:18,gc=hole.gr?Math.ceil(hole.gr[1]*1.15)+2:16;for(let j=-gc;j<=gc;j++)for(let i=-ga;i<=ga;i++){const x=GX+i,z=GZ+j;if(greenD(x,z)>.2)continue;const y=ht(x,z);
     for(const[a,b]of[[1,0],[0,1]]){if(greenD(x+a,z+b)>.2)continue;const y2=ht(x+a,z+b),s=Math.abs(y2-y),up=y2>y;P.push(x,y+.02,z,x+a,y2+.02,z+b);S.push(s,s);
       if(up){B.push(x+a,y2+.035,z+b);D.push(-a,y-y2,-b)}else{B.push(x,y+.035,z);D.push(a,y2-y,b)}E.push(s)}}
   const f=(o)=>{const g=new T.BufferGeometry();for(const k in o)g.setAttribute(k,new T.Float32BufferAttribute(o[k],k=='sl'?1:3));return g};
@@ -154,8 +154,8 @@ function masks(){
   const Mx=768,My=Math.min(1280,Math.round(768*L/W)),d=new Uint8Array(Mx*My*4),q=v=>clamp(127.5+v*16,0,255);
   /* fairway edge is sampled on the coarse grid, then smoothed, to keep this fast */
   const mw=new Float32Array(row*(NZ+1));for(let j=0,k=0;j<=NZ;j++)for(let i=0;i<=NX;i++,k++)mw[k]=mowD(X0+i*CX,Z0+j*CZ);
-  for(let j=0;j<My;j++)for(let i=0;i<Mx;i++){const x=X0+(i+.5)*W/Mx,z=Z0+(j+.5)*L/My,k=(j*Mx+i)*4,ng=Math.abs(x-GX)<26&&Math.abs(z-GZ)<26;
-    d[k]=ng?q(greenD(x,z)):255;let t=99;for(const b of traps)if(Math.abs(x-b[0])<17&&Math.abs(z-b[1])<17)t=Math.min(t,ell(x,z,...b,.13));d[k+1]=q(t);d[k+2]=q(hole.own&&ng?mowD(x,z):bil(mw,x,z));d[k+3]=255*bil(sh,x,z)}
+  for(let j=0;j<My;j++)for(let i=0;i<Mx;i++){const x=X0+(i+.5)*W/Mx,z=Z0+(j+.5)*L/My,k=(j*Mx+i)*4,ng=Math.abs(x-GX)<(hole.gr?hole.gr[0]*1.15+12:26)&&Math.abs(z-GZ)<(hole.gr?hole.gr[1]*1.15+12:26);
+    d[k]=ng?q(greenD(x,z)):255;let t=99;for(const b of traps)if(Math.abs(x-b[0])<Math.max(17,b[2]+6)&&Math.abs(z-b[1])<Math.max(17,b[3]+6))t=Math.min(t,ell(x,z,...b,.13));d[k+1]=q(t);d[k+2]=q(hole.own&&ng?mowD(x,z):bil(mw,x,z));d[k+3]=255*bil(sh,x,z)}
   uni.uMask.value=tex(d,Mx,My);
   const hd=new Uint8Array(256*384*4);for(let j=0;j<384;j++)for(let i=0;i<256;i++)hd[(j*256+i)*4]=clamp((ht(X0+(i+.5)*W/256,Z0+(j+.5)*L/384)+7)*22,0,255);uni.uDep.value=tex(hd,256,384);
   if(lamps.length){const lw=192,lh=320,a=new Float32Array(lw*lh*3),o=new Uint8Array(lw*lh*4),src=lamps.map(([x,z,c])=>[x,z,...(c?[1,.10,.05]:[.05,.75,1]),1,2.2]);

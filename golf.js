@@ -33,7 +33,7 @@ const preG=preview;preview=function(){preG();if(!RG())return;ARC.m.visible=false
   if(!(carry>.2)){line.visible=false;return}/* pick a spot in front of the ball and roll it over that */
   const yaw=base+aim,m=Math.min(carry,clamp(pinDist()*.35,.5,2.2)),x=pos.x+Math.sin(yaw)*m,z=pos.z-Math.cos(yaw)*m,a=line.geometry.attributes.position;ring.position.set(x,ht(x,z)+.015,z);ring.scale.setScalar(.055);for(let i=0;i<64;i++){const px=mix(pos.x,x,i/63),pz=mix(pos.z,z,i/63);a.setXYZ(i,px,ht(px,pz)+.03,pz)}a.needsUpdate=true};
 /* ---------- Nerves ---------- */
-function nerv(){if(!cl||PHS)return 0;const d=pinDist(),l=shots+1-hole.par,last=mode=='round'?cur==8:mode=='cup'&&cur%9>7;let n;if(!cl.a)n=d<6?l<=-2?1:l==-1?.85:l==0?.62:l==1?.34:.2:l<=-1?.4:.14;else n=!shots&&mode=='round'&&cur==0?.5:(hole.seaL||0)+(hole.seaR||0)>0&&!shots?.22:.08;return clamp(n+(last?.18:0),0,1)}
+function nerv(){if(!cl||PHS)return 0;const d=pinDist(),l=shots+1-hole.par,last=mode=='round'?cur==endR()-1:four()?last4():mode=='cup'&&cur%9>7;let n;if(!cl.a)n=d<6?l<=-2?1:l==-1?.85:l==0?.62:l==1?.34:.2:l<=-1?.4:.14;else n=!shots&&mode=='round'&&cur==0?.5:(hole.seaL||0)+(hole.seaR||0)>0&&!shots?.22:.08;return clamp(n+(last?.18:0),0,1)}
 const spG=proSpeed;proSpeed=function(h){return spG(h)*(RG()?1-.2*RGN:1)};
 const znG=zoneW;zoneW=function(){if(!RG()||!cl)return znG();return .105*mix(1,.62,RGN)*mix(1,.72,hard9())*(cl.a?SGK=='flop'?.55:SGK=='bump'?1.45:LI&&LI.th?.75:1:mix(1.1,.9,ss(2,9,pinDist())))*(whoP()?mix(.8,1.2,ss(40,92,whoR()[cl.a?1:2])):1)};
 /* ---------- The swing ---------- */

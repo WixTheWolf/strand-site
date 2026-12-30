@@ -6,11 +6,11 @@ const FOURL=['Sunrise at Gamble Sands. Four friends, one river, no warm up.','It
 let mT=0,mD=1,gw=wind,gridOn=true,gv=false,nearG=false;const eng={x:0,y:0},LK={rough:1.5,sand:1.4,beach:1.4,rock:1.6},LN={rough:.05,sand:.06,beach:.06,rock:.06};
 const cp=V(0,0,0),ct=V(0,0,0),dcp=V(0,0,0),dct=V(0,0,0);
 const film=v=>document.body.classList.toggle('film',v),show=(i,v)=>$(i).hidden=!v,note=t=>{$('tip').textContent=t;show('meter',false);show('tip',true);film(false)};
-const mem=(k,v)=>{if(k=='strand-round'&&v!==undefined&&window.LVON)return;try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}},memJ=k=>{try{return JSON.parse(mem(k)||'null')}catch(e){return null}};
+const mem=(k,v)=>{if(k=='strand-round'&&v!==undefined){if(window.LVON)return;if(RD&&RD.o)k='strand-round-gs'}try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}},memJ=k=>{try{return JSON.parse(mem(k)||'null')}catch(e){return null}};
 /* strike timer: how long the marker takes, as a multiple of the quickest */
 const TEMPO=[['Relaxed',2.2],['Steady',1.5],['Tour',1]];let tempo=clamp(+(mem('strand-tempo')||0)||0,0,2);
 /* green speed, 0 slow to 1 fast: set by the round, quicker as the day dries out, slower again with the night dew on hole 9 */
-const greenAt=i=>{if(!nine()||!RD)return .5;const r=seeded(RD.seed+71);r();return clamp(r()*.6+(i>8?(i-8)*.12:i*.06-(i==8?.35:0)),0,1)},greenN=i=>{const f=greenAt(i);return f<.36?'Slow':f>.64?'Fast':'Medium'};
+const greenAt=i=>{if(!nine()||!RD)return .5;const r=seeded(RD.seed+71);r();return clamp(r()*.6+(i>15?.22+(i-16)*.012:i>8?(i-8)*.12:i*.06-(i==8?.35:0)),0,1)},greenN=i=>{const f=greenAt(i);return f<.36?'Slow':f>.64?'Fast':'Medium'};
 /* punch: a low runner with a mid iron or wedge */
 let punch=false;const canP=c=>!!c&&c.i>0&&c.i<9;
 /* computer rivals: name, level, then how far they miss: aim and speed on full shots, aim and speed on putts */
@@ -51,13 +51,13 @@ const story=()=>{prime();watch('reel','',true)};$('wR').onclick=$('cR').onclick=
 let flyQ=0;const sHard=()=>Math.hypot(prev.x-PIN.x,prev.z-PIN.z);
 const hideAll=()=>{tvOff();cutOff();for(const i of['title','end','post','hud','foot','tip','pin','carry','setup','pick','cardS','menu','board','wall','bb','spB','grB','rdB','puB','spin','meter','drB','say','squad','cupS'])show(i,false);ring.visible=line.visible=trail.visible=false};
 async function goHole(i,skip){
-  if(busy)return;busy=true;hideAll();if(!nine()||i==0||i==3&&mode=='cup')seen={};endWho=null;endAt=null;hAt=null;film(true);st='load';const h=HOLES[i],S=$('slate');$('sN').textContent=mode=='contest'?'Closest to the pin':h.name;$('sP').textContent=(mode=='contest'?'Three balls, ':`${h.wild?'Wild hole '+(i-11):'Hole '+(h.no||i+1)}, par ${h.par}, `)+h.yds+' yards'+(mode=='contest'?'':`. ${COND[i][0]} degrees, ${COND[i][3]}`)+(nine()?`, ${greenN(i).toLowerCase()} greens`:'');$('sL').textContent='';show('slate',true);const yr=YEARS[i]||{y:2027,at:h.wild?'The Wild Four':'Gamble Sands',line:FOURL[i-9]},tale=mode=='contest'||mode=='fun'?'':`${yr.y}, ${yr.at}. `+yr.line,FP=mode=='contest'||mode=='fun'?(show('film',false),null):yearFilm(i);S.classList.toggle('reel',!!FP);if(FP)$('sL').textContent=tale;
+  if(busy)return;busy=true;hideAll();if(!nine()||i==0||i==3&&mode=='cup')seen={};endWho=null;endAt=null;hAt=null;film(true);st='load';const h=HOLES[i],S=$('slate');$('sN').textContent=mode=='contest'?'Closest to the pin':h.name;$('sP').textContent=(mode=='contest'?'Three balls, ':`${h.wild?'Wild hole '+(i-11):'Hole '+(h.no||i+1)}, par ${h.par}, `)+h.yds+' yards'+(mode=='contest'?'':`. ${COND[i][0]} degrees, ${COND[i][3]}`)+(nine()?`, ${greenN(i).toLowerCase()} greens`:'');$('sL').textContent='';show('slate',true);const yr=YEARS[i]||{y:2027,at:h.wild?'The Wild Four':'Gamble Sands',line:h.line||FOURL[i-9]},tale=mode=='contest'||mode=='fun'?'':`${yr.y}, ${yr.at}. `+yr.line,FP=mode=='contest'||mode=='fun'?(show('film',false),null):yearFilm(i);S.classList.toggle('reel',!!FP);if(FP)$('sL').textContent=tale;
   try{if(cur!=i){S.classList.add('dark');await tick();await buildHole(i,t=>{if(!FP)$('sL').textContent=t;return tick()});cur=i}if(mode!='contest')await warmMen();$('sL').textContent=tale;if(FP)await FP;
   tee();aimCam();if(calm||skip){cp.copy(dcp);ct.copy(dct);show('slate',false);begin()}else{flyPath();intro=0;st='intro'}draw(.001);S.classList.remove('dark');filmOff()}catch(e){fail('That hole did not build.',e)}busy=false}
 function tee(){pos={x:TEE.x,y:ht(TEE.x,TEE.z)+R,z:TEE.z};prev={...pos};shots=0;hits=0;aced=false;rec=[];hs={p:0,g:0,f:0};mull=null;setReal(mode!='contest');ground(cur);if(real)SURF.green[2]=mix(.082,.062,greenAt(cur));setPin();newWind();if(mode=='fun')funTee();pickBag()}
 /* Rounds get fresh pins, the same for every player. The contest and practice keep the original spot. */
 function setPin(){let x=GX+hole.pin[0],z=GZ+hole.pin[1];if(nine()||window.WK){const r=seeded((window.WK||RD).seed+cur*313+7);for(let k=0;k<5;k++)r();
-    for(let k=0;k<80;k++){const a=GX+(r()*2-1)*11,c=GZ+(r()*2-1)*10;if(greenD(a,c)>-3)continue;if([[0,0],[1.2,0],[-1.2,0],[0,1.2],[0,-1.2]].some(([i,j])=>Math.hypot(...grad(a+i,c+j))>.045))continue;x=a;z=c;break}}
+    for(let k=0;k<80;k++){const a=GX+(r()*2-1)*(hole.gr?hole.gr[0]*.8:11),c=GZ+(r()*2-1)*(hole.gr?hole.gr[1]*.8:10);if(greenD(a,c)>-3)continue;if([[0,0],[1.2,0],[-1.2,0],[0,1.2],[0,-1.2]].some(([i,j])=>Math.hypot(...grad(a+i,c+j))>.045))continue;x=a;z=c;break}}
   PIN.x=x;PIN.z=z;dress()}
 function flyPath(){const P=[];if(hole.own)P.push(V(-74,8,-92),V(-40,15,-58),V(-14,19,-30),V(6,24,14),V(7,22.5,58));else{const s=hole.seaL?-1:1;for(const[f,l,y]of[hole.sign?[-52,15,7]:[-24,13,5],[-72,16,14],[-PLEN*.4,12,23],[-PLEN*.68,9,22]]){const[x,z]=at(PLEN+f,s*l);P.push(V(x,Math.max(ht(x,z),2)+y,z))}}P.push(dcp.clone());fly=new T.CatmullRomCurve3(P)}
 function pickBag(){setEng(0,0);punch=false;gv=false;lie=shots?surf(pos.x,pos.z):'tee';nearG=real&&lie!='tee'&&pinDist()<45;if(mode=='contest'){bag=[{...BAG[4],max:185}];ci=0}else{[bag,ci]=clubs(pinDist(),lie);proBag();if(mode=='fun')funBag()}setClub(ci)}
@@ -69,12 +69,12 @@ function aimCam(){if(gv){/* above the near side of the green, on the line from b
   dcp.set(px+Math.cos(base)*sx,Math.max(ht(px,pz),pos.y-.6)+(cl.a?2.15:mix(2.3,2.0,k)),pz+Math.sin(base)*sx);const f=Math.min(D,cl.a?70:d*.7);dct.set(pos.x+dx*f,mix(pos.y,ht(target.x,target.z),f/D)-(cl.a?0:.1),pos.z+dz*f);if(!cl.a){const q=isL(whoN())?-.12:.12;dct.x+=Math.cos(base)*q;dct.z+=Math.sin(base)*q}if(d>60)dct.y=dcp.y-(f+back)*.085;safe(dcp)}
 const begin=()=>mode=='cup'?cupNext():address();
 function address(cut){
-  if(!cut||mode!='cup')tvOff();sw.ph='';sw.f=0;  st='aim';b=null;bot=botUp()?{lv:mode=='cup'?proLv():RIV[botUp()],n:0,t:0,best:null}:null;film(false);pickBag();aimCam();for(const i of['hud','foot','pin'])show(i,true);show('slate',false);show('carry',false);show('tip',shots<1&&!(mode=='round'&&cur>1));$('tip').textContent=real?'Drag down for power, sideways to aim. Release, then tap to strike.':'Drag down for power, sideways to aim. Release to swing.';
+  if(!cut||mode!='cup')tvOff();sw.ph='';sw.f=0;  st='aim';b=null;bot=botUp()?{lv:mode=='cup'?proLv():RIV[botUp()],n:0,t:0,best:null}:null;film(false);pickBag();aimCam();for(const i of['hud','foot','pin'])show(i,true);show('slate',false);show('carry',false);show('tip',shots<1&&!(mode=='round'&&cur>1&&cur!=RD.o));$('tip').textContent=real?'Drag down for power, sideways to aim. Release, then tap to strike.':'Drag down for power, sideways to aim. Release to swing.';
   moodUI();const tl=tilt();if(!cl.a){const s=greenN(cur);$('tip').textContent=s=='Fast'?'Fast green. Hit it softer than the number.':s=='Slow'?'Slow green. Hit it firmer than the number.':'Beads roll downhill. Red is steepest.';show('tip',gridOn||s!='Medium')}else if(real&&Math.abs(tl)>.07){$('tip').textContent=`Ball ${tl>0==!isL(whoN())?'above':'below'} your feet. It will drift ${tl>0?'left':'right'}.`;show('tip',true)}ring.visible=line.visible=trail.visible=false;
   $('lie').textContent=mode=='contest'?'Closest to the pin':`Hole ${hole.no||cur+1}, par ${hole.par}`+(mode=='cup'?', '+(CUP.four?'$'+CUP.pot+' a man':FMT[CUP.day][0].toLowerCase()):'');$('stk').textContent=mode=='contest'?`Ball ${ballN+1} of 3`:'Shot '+(shots+1);
   $('who2').textContent=mode=='contest'?(bestB?'Best '+fmt(bestB.d):''):mode=='round'&&RD?(RD.players.length>1?RD.players[RD.turn].name+', ':'')+scoreNow(RD.players[RD.turn]):mode=='cup'?cupLine():'';
   $('wsp').textContent=Math.round(Math.hypot(wind.x,wind.z)*2.237)+' mph';$('club').classList.toggle('one',bag.length<2);for(const i of['cl0','cl1'])$(i).hidden=bag.length<2;$('pin').textContent=far(pinDist())+plays();kit();mapDraw($('map'),pos);if(bot){show('foot',false);$('tip').textContent=bot.lv[0]+(mode=='cup'?' is up. Tap to skip to your next shot.':' is playing. Tap to skip to the score.');show('tip',true)}
-  show('bb',mode=='round'&&cur==0&&hits==1&&!bot&&!RD.players[RD.turn].bb);
+  show('bb',mode=='round'&&cur==(RD.o||0)&&hits==1&&!bot&&!RD.players[RD.turn].bb);
   if(mode=='fun')funUI();if(cut){cp.copy(dcp);ct.copy(dct)}cutLoad()}
 $('bb').onclick=()=>{RD.players[RD.turn].bb=1;mem('strand-round',JSON.stringify(RD));tee();address(true);note('Breakfast ball. First hole of the day only.')};
 /* slope rangefinder: uphill plays longer, downhill shorter. Wind is left to the player. */
@@ -91,8 +91,9 @@ function tilt(){const[a,c]=grad(pos.x,pos.z),y=base+aim;return a*Math.cos(y)+c*M
 function setEng(x,y){const l=Math.max(1,Math.hypot(x,y));eng.x=x/l;eng.y=y/l;for(const e of document.querySelectorAll('#spB i,#face i')){e.style.left=50+eng.x*36+'%';e.style.top=50+eng.y*36+'%'}
   const lf=isL(whoN()),w=[eng.x<-.15?(lf?'Fade':'Draw'):eng.x>.15?(lf?'Draw':'Fade'):'',eng.y>.15?'Backspin':eng.y<-.15?'Topspin':''].filter(Boolean);$('spL').textContent=w.join(' + ')||'No added spin'}
 /* The rival tries shots in the real physics and wind, keeps the best, then hits it with human error */
+const puttG=()=>{const d=pinDist();return Math.max(d*.45,d+(pinY()-ht(pos.x,pos.z))/SURF.green[2]*.95)};
 function tryShot(B){
-  const wide=B.n<24||!B.best,s=wide?1:.25,g=()=>(Math.random()*2-1)*s,putt=!cl.a,chip=cl.n=='Chip',goal=putt?pinDist():Math.hypot(target.x-pos.x,target.z-pos.z);B.n++;
+  const wide=B.n<24||!B.best,s=wide?1:.25,g=()=>(Math.random()*2-1)*s,putt=!cl.a,chip=cl.n=='Chip',goal=putt?puttG():Math.hypot(target.x-pos.x,target.z-pos.z);B.n++;
   const y=(wide?base:B.best.y)+g()*(putt?.2:.16),c=clamp((wide?goal*(putt?1.05:chip?.7:.9):B.best.c)+g()*goal*(putt||chip?.3:.15),.3,cl.max),v=speedFor(pos,y,c,cl),q=launch(pos,y,v,cl);while(!q.done)step(q);
   const d=Math.hypot(q.x-PIN.x,q.z-PIN.z);let m=d;if(q.done=='in')m=-1;else if(q.done=='water')m=500+d;else{if(d>30){const[l,al]=near(q.x,q.z);m=Math.max(30,PLEN-al+Math.abs(l)*.6)}m+={sand:12,beach:25,rock:25,rough:4}[surf(q.x,q.z)]||0}
   if(!B.best||m<B.best.m)B.best={m,y,c,v}}
@@ -118,10 +119,10 @@ function fire2(yaw,sp,c,w){swN=whoN();swC=cl;act('');mull={pos:{...pos},shots,hs
 /* ---------- When the ball stops ---------- */
 function stat(s){if(s=='green'&&shots<=hole.par-2)hs.g=1;if(shots==1&&(s=='mown'||s=='green'))hs.f=1}
 function finish(){
-  const how=b.done;pos={x:b.x,y:b.y,z:b.z};skipFast=0;if(how=='water'){hitS('water');burst(b,180,9,0xffd9b8)}
+  const how=b.done;pos={x:b.x,y:b.y,z:b.z};skipFast=0;if(how=='water'){if(b.dry){hitS('land',.5);burst(b,70,4,0xc9a878)}else{hitS('water');burst(b,180,9,0xffd9b8)}}
   if(mode=='fun')return funDone(how);if(mode=='contest')return measure(how);if(mode=='cup')return cupFinish(how);
   if(how=='in'){hitS('cup');stat('green');return holeOut(shots)}
-  if(how=='water'){shots++;pos=dropSpot(rec,prev);rest=2.4;const ed=Math.min(b.x-X0,X0+W-b.x,b.z-Z0,Z0+L-b.z);note(ed<(hole.theme?34:4)?'Out of bounds. One stroke penalty.':SAY.water[0]+' One stroke penalty.');if(midClip(0,'','water'))rest=4.8}
+  if(how=='water'){shots++;pos=dropSpot(rec,prev);rest=2.4;const ed=Math.min(b.x-X0,X0+W-b.x,b.z-Z0,Z0+L-b.z);note(b.dry?'Down the canyon. One stroke penalty.':ed<(hole.theme?34:4)?'Out of bounds. One stroke penalty.':SAY.water[0]+' One stroke penalty.');if(!b.dry&&midClip(0,'','water'))rest=4.8}
   else{const d=pinDist(),s=surf(pos.x,pos.z);stat(s);if(d<3.5&&s=='green'&&Math.hypot(prev.x-PIN.x,prev.z-PIN.z)>35)clap(.6);if(d<.6&&s=='green'){shots++;hs.p++;holeOut(shots,SAY.gimme+' ');return}
     const w=Math.hypot(pos.x-prev.x,pos.z-prev.z),q=cl.a&&w>45&&land>0?rec[Math.min(land,rec.length-1)]:null;rest=q?2.6:1.3;note((cl.i<3&&w>120?`${Math.round(w*YD)} yard drive. `:'')+({green:'On the green',mown:'Fairway',rough:'In the rough',sand:'In the bunker',beach:'On the beach',rock:'On the rocks'}[s])+`, ${far(d)} to the pin.`+(q?` Carried ${Math.round(Math.hypot(q.x-prev.x,q.z-prev.z)*YD)} yd, ${Math.round((rec.reduce((a,r)=>Math.max(a,r.y),-9)-prev.y)*3.281)} ft high.`:'')+(cl.a&&w>40&&d<2.5&&s=='green'?' '+pickQ(SAY.stuffed):s=='sand'?' '+SAY.sand[0]:''));if(midClip(w,s,''))rest=5}
   call(Math.hypot(pos.x-prev.x,pos.z-prev.z),pinDist(),surf(pos.x,pos.z),how);st='wait';if(shots>=10){rest=0;holeOut(10,'Picked up. ')}}
@@ -177,20 +178,21 @@ $('spB').onclick=()=>show('spin',$('spin').hidden);$('rdB').onclick=()=>{if(st!=
   f.onpointerdown=e=>{on=true;try{f.setPointerCapture(e.pointerId)}catch(x){}mv(e)};f.onpointermove=e=>{if(on)mv(e)};f.onpointerup=f.onpointercancel=()=>{on=false};
   f.onkeydown=e=>{const d={ArrowLeft:[-.1,0],ArrowRight:[.1,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]}[e.key];if(d){e.preventDefault();e.stopPropagation();setEng(eng.x+d[0],eng.y+d[1])}};$('spC').onclick=()=>setEng(0,0)}
 let rp=0,cut=false;$('rep').onclick=()=>{tvOff();show('end',false);st='replay';swR=hAt&&swN&&mode!='contest'&&!calm?1:0;swT=0;swF=0;rp=Math.max(0,(cl.a&&land>0?land:0)-150);film(true);cut=true};
-const matchLine=P=>{if(P.length!=2)return'';let d=0,k=0;for(let i=0;i<9;i++){const a=P[0].card[i],b=P[1].card[i];if(a&&b){k++;d+=Math.sign(b-a)}}return k?(d?`${P[d>0?0:1].name} is ${Math.abs(d)} up through ${k}.`:`All square through ${k}.`):''};
+const matchLine=P=>{if(P.length!=2)return'';let d=0,k=0;for(let i=RD.o||0;i<endR();i++){const a=P[0].card[i],b=P[1].card[i];if(a&&b){k++;d+=Math.sign(b-a)}}return k?(d?`${P[d>0?0:1].name} is ${Math.abs(d)} up through ${k}.`:`All square through ${k}.`):''};
 /* champions wall */
 $('yrs').replaceChildren(...YEARS.map((y,i)=>{const s=document.createElement('section'),D=document.createElement('div'),mk2=(t,x)=>{const e=document.createElement(t);e.textContent=x;D.append(e);return e},bt=(x,f,c)=>{const e=mk2('button',x);e.className='q';e.onclick=()=>watch(f,c)};if(REEL.includes(y.y)){const p=document.createElement('button');p.className='pl';p.setAttribute('aria-label','Watch '+y.y);p.style.backgroundImage=`url(${M('y'+y.y+'.jpg')})`;p.onclick=()=>watch('y'+y.y,`${y.y}, ${y.at}`);s.append(p)}else s.className='nof';s.append(D);mk2('i',`${y.y}, ${y.at}`);mk2('b',y.team||'J-Bone against Wix');mk2('p',y.line);if(y.team)mk2('small',(y.score?y.score+(y.beat&&y.y>2018?' over '+y.beat:'')+'. ':y.beat?'Beat '+y.beat+'. ':'')+(y.won.length?y.won.join(', ').replace(/\.$/,'')+'.':''));else mk2('small','Final score not added yet.');if(SONG[y.y])bt("Drew's song",'tune'+y.y,`${SONG[y.y]}, by Drew`);if(y.y==2023)bt('Award speech','award5','Most Improved, 2023');return s}));
 {const n={};for(const y of YEARS)for(const w of y.won)n[w]=(n[w]||0)+1;$('patch').innerHTML=Object.entries(n).filter(([p])=>p in HCP||p=='Lowell').sort((a,b)=>b[1]-a[1]).map(([p,k])=>`<li>${p}<span><u style="width:${k/8*100}%"></u></span><em>${k}</em></li>`).join('')}
 $('tW').onclick=()=>{open('wall');$('wall').scrollTop=0};
 $('mTm').onclick=()=>{tempo=(tempo+1)%3;mem('strand-tempo',String(tempo));tempoL()};const tempoL=()=>{$('mTm').textContent='Strike timer: '+TEMPO[tempo][0]};tempoL();
 /* skins: lowest score alone takes the hole, ties carry over */
-function skins(P){const won=P.map(()=>0);let pot=1,msg='';for(let i=0;i<9;i++){const s=P.map(p=>p.card[i]);if(s.some(x=>!x))break;const m=Math.min(...s),n=pot+(pot>1?' skins':' skin');
-    if(s.filter(x=>x==m).length==1){const k=s.indexOf(m);won[k]+=pot;msg=`${P[k].name} takes ${n} on hole ${i+1}.`;pot=1}else if(i==8)msg=`Hole 9 tied, so ${n} ${pot>1?'go':'goes'} unclaimed.`;else{pot++;msg=`Hole ${i+1} tied. Hole ${i+2} is worth ${pot} skins.`}}return{won,msg}}
+const endR=()=>RD&&RD.o?RD.o+RD.n:9;
+function skins(P){const won=P.map(()=>0);let pot=1,msg='';const o9=RD.o||0,N9=i=>HOLES[i].no||i+1;for(let i=o9;i<endR();i++){const s=P.map(p=>p.card[i]);if(s.some(x=>!x))break;const m=Math.min(...s),n=pot+(pot>1?' skins':' skin');
+    if(s.filter(x=>x==m).length==1){const k=s.indexOf(m);won[k]+=pot;msg=`${P[k].name} takes ${n} on hole ${N9(i)}.`;pot=1}else if(i==endR()-1)msg=`Hole ${N9(i)} tied, so ${n} ${pot>1?'go':'goes'} unclaimed.`;else{pot++;msg=`Hole ${N9(i)} tied. Hole ${N9(i+1)} is worth ${pot} skins.`}}return{won,msg}}
 /* scorecard */
 function card(next){
-  const P=RD.players,done=RD.hole>=9,T0=$('card'),el=(t,x,c)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(c)e.className=c;return e},tr=(p,l)=>{const r=el('tr');r.append(...l);p.append(r)};T0.replaceChildren();
+  const P=RD.players,done=RD.hole>=endR(),o9=RD.o||0,PAR=PARS.slice(o9,endR()).reduce((a,c)=>a+c),T0=$('card'),el=(t,x,c)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(c)e.className=c;return e},tr=(p,l)=>{const r=el('tr');r.append(...l);p.append(r)};T0.replaceChildren();
   const th=el('thead'),tb=el('tbody'),tf=el('tfoot');tr(th,[el('th','Hole'),el('th','Par'),...P.map(p=>el('th',p.name))]);
-  HOLES.slice(0,9).forEach((h,i)=>{const n=el('td',`${i+1}. ${h.name}`);tr(tb,[n,el('td',h.par),...P.map(p=>{const s=p.card[i],d=s-h.par,c=el('td');c.append(el('em',s||'',!s?'':d<=-2?'uu':d<0?'u':d>0?'o':''));return c})])});
+  HOLES.slice(o9,endR()).forEach((h,j)=>{const i=j+o9,n=el('td',`${h.no||i+1}. ${h.name}`);tr(tb,[n,el('td',h.par),...P.map(p=>{const s=p.card[i],d=s-h.par,c=el('td');c.append(el('em',s||'',!s?'':d<=-2?'uu':d<0?'u':d>0?'o':''));return c})])});
   tr(tf,[el('td','Total'),el('td',PAR),...P.map(p=>{const c=el('td',p.card.reduce((a,x)=>a+(x||0),0)||'');c.append(el('small',p.card.length?scoreNow(p):''));if(RD.net&&done)c.append(el('small',`net ${p.card.reduce((a,x)=>a+x,0)-p.h}`));return c})]);const sk=P.length>1?skins(P):null;if(sk)tr(tf,[el('td','Skins'),el('td',''),...sk.won.map(n=>el('td',n))]);
   if(P.some(p=>p.st)){const S=P.map(p=>(p.st||[]).map((s,i)=>s&&{...s,par:PARS[i]}).filter(Boolean)),out=(l,k)=>l.length?l.filter(s=>s[k]).length+'/'+l.length:'';
     tr(tf,[el('td','Fairways hit'),el('td',''),...S.map(l=>el('td',out(l.filter(s=>s.par>3),'f')))]);tr(tf,[el('td','Greens in regulation'),el('td',''),...S.map(l=>el('td',out(l,'g')))]);tr(tf,[el('td','Putts'),el('td',''),...S.map(l=>el('td',l.length?l.reduce((a,s)=>a+s.p,0):''))])}
@@ -198,7 +200,7 @@ function card(next){
   T0.append(th,tb,tf);
   const tot=P.map(p=>p.card.reduce((a,x)=>a+(x||0),0)-(RD.net?p.h:0)),m=Math.min(...tot),w=P.filter((p,i)=>tot[i]==m).map(p=>p.name);
   $('cH').textContent=done?'Final card':'Scorecard';$('cMsg').textContent=done?(P.length>1?(w.length>1?w.join(' and ')+` tie at ${RD.net?'net ':''}${m}.`:`${w[0]} wins with ${RD.net?'net ':''}${m}. Put on the patch.`):`${m} ${RD.net?'net':'strokes'}, ${rel(m-PAR)}. You guys know this is our favorite time of year.`):matchLine(P);
-  if(sk&&sk.msg)$('cMsg').textContent=($('cMsg').textContent+' '+sk.msg).trim();$('cGo').textContent=!next?'Back':done?'Back to the title':`Play hole ${RD.hole+1}`;$('cGo').onclick=()=>{show('cardS',false);if(!next)return;if(done){mem('strand-round',null);home()}else goHole(RD.hole)};show('cPost',done&&next&&!RD.pro);show('cR',done&&next);open('cardS')}
+  if(sk&&sk.msg)$('cMsg').textContent=($('cMsg').textContent+' '+sk.msg).trim();$('cGo').textContent=!next?'Back':done?'Back to the title':`Play hole ${HOLES[RD.hole].no||RD.hole+1}`;$('cGo').onclick=()=>{show('cardS',false);if(!next)return;if(done){mem('strand-round',null);home()}else goHole(RD.hole)};show('cPost',done&&next&&!RD.pro&&!RD.o);show('cR',done&&next);open('cardS')}
 
 /* ---------- Leaderboards ---------- */
 let db=null,uid=null,live=false,tab='nine';const DATA={ctp:[],nine:[]},mine={ctp:memJ('strand-mine'),nine:memJ('strand-mine9')},KEY={ctp:'strand-mine',nine:'strand-mine9'},COL={ctp:'scores',nine:'rounds'};
