@@ -37,7 +37,7 @@ const bil=(A,x,z)=>{const u=clamp((x-X0)/CX,0,NX-.001),v=clamp((z-Z0)/CZ,0,NZ-.0
 const ht=(x,z)=>bil(H,x,z),coast=(x,z)=>bil(DG,x,z),latAt=(x,z)=>bil(LAT,x,z);
 const grad=(x,z)=>[ht(x+.5,z)-ht(x-.5,z),ht(x,z+.5)-ht(x,z-.5)];
 const greenD=(x,z)=>hole.gr?ell(x,z,GX,GZ,hole.gr[0],hole.gr[1],.07):ell(x,z,GX,GZ,14,12.5,.09);
-const trapD=(x,z)=>{let d=99;for(const b of traps)d=Math.min(d,ell(x,z,...b,.13));return d};
+const trapD=(x,z)=>{let d=99;for(const b of traps)d=Math.min(d,ell(x,z,...b,.13));return hole.gs&&d<4?d+rag(x,z):d};/* blown out by the wind, not cut with a spade */const rag=(x,z)=>(fbm(x*.42+3,z*.42)-.47)*2.6;
 const teeD=(x,z)=>{const a=Math.abs(x-TEE.x)-4.5,b=Math.abs(z-TEE.z-1)-6.5;return Math.hypot(Math.max(a,0),Math.max(b,0))+Math.min(Math.max(a,b),0)-1};
 /* nearest point on the playing line: signed offset (left negative), distance along, distance past either end */
 function near(x,z){let b=1e9,lat=0,al=0,ov=0,s=0;const n=PATH.length-1;
