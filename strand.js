@@ -1,6 +1,6 @@
 /* The Strand record: nine years, nine holes. Sources: strandinvitational.life, Fred's recap emails, the official PDFs and the opening ceremony videos. */
 const YEARS=[
-{y:2018,at:'Palm Springs',team:'Drew and Kev',score:'49 points',beat:'Lowell and Gord 46, Fred and Eric 42, J-Bone and Rhett 38',won:['Drew','Kev'],line:'Eight guys, four pairs, one desert. An hour in line for a bar. Drew and Kev take the first one.'},
+{y:2018,at:'Palm Springs',team:'Drew and Kev',score:'49 points',beat:'Lowell and Gord 46, Fred and Eric 42, J-Bone and Rhett 38',won:['Drew','Kev'],line:'Fred and Lowell turn their college three hole matches into a trip. Eight guys, four pairs, one desert. An hour in line for a bar. Drew and Kev take the first one.'},
 {y:2019,at:'Palm Springs',team:'Putt Pirates',score:'17.5 to 15.5',beat:'the Strokers',won:['Lowell','Drew','J-Bone','Gord','Rhett','Matty O.'],line:'Rhett says he shoots 110, then wins low net both days. Fred: "He will pay for that."'},
 {y:2020,at:'Palm Desert',team:'Twitter Smut',won:['J-Bone','Gord','Kev','Matty O.','Jason','Denley','Jeff','Jamie'],line:'The mini one, no cameras. Captains J-Bone and Gord. Fred called it "truly lopsided and decisive."'},
 {y:2021,at:'La Quinta',team:'The Assfuckers',beat:"Rory's a Crier",won:['Lowell','Fred','Punz','Jason','Gord','Nick','Matty O.','Rhett'],line:'Gord wins his third straight and "has barely put a tee ball in the fairway."'},
