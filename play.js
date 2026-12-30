@@ -42,7 +42,10 @@ const SIG7={
 'Blonski':['Area Code','Thirty percent longer. Direction not included.',{dist:1.3,zone:.6}],
 'P-Mo':["Surf's Up",'Skips right across water.',{skip:4}],
 'Matty O.':['Hold My Drink','The cup pulls it in from five feet.',{mag:1.6,putt:1}],
-'Rhett':['The Marg Flop','Straight up, straight down, stops dead.',{a:18,bite:1}]};
+'Rhett':['The Marg Flop','Straight up, straight down, stops dead.',{a:18,bite:1}],
+'Lowell':['The Offer','The cup cannot refuse. It pulls the ball in from twelve feet.',{mag:3.6,putt:1,wind:0,zone:1.6}],
+'Craig':['Proper Form','No fun, no curve. Dead straight.',{straight:1,zone:1.5}],
+'Jeff':['Under Protest','He files a complaint. The wind stops.',{wind:0,slow:1.5}]};
 const sKey=n=>(RD?'r'+RD.seed+(RD.live?'.'+LV.gi:''):window.RUN7?'u'+RUN7.id:FUN?'f'+FUN.id:'p'+cur)+n,sigOn=()=>ARM7&&ARM7==whoN()&&SIG7[ARM7]?SIG7[ARM7][2]:null;
 const sigOk=()=>{const n=whoN(),S=SIG7[n];return st=='aim'&&human7()&&S&&!SGU.has(sKey(n))&&(cl&&cl.a||S[2].putt)&&!CLU};
 $('sg7').onclick=()=>{if(!sigOk())return;const n=whoN();ARM7=ARM7?'':n;rebag7();$('tip').textContent=ARM7?SIG7[n][1]:'Saved it. You get one a round.';show('tip',true);if(ARM7){pop7(SIG7[n][0],'s f');hitS('beat')}ui7()};
