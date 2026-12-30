@@ -121,3 +121,9 @@ const caD=call;call=function(w,d,s,how){if(whoN()=='Duke'&&mode!='contest'){cons
 const upK=update;update=function(dt){upK(dt);if(st!='fly'){dkR=0;return}if(!dkR&&b&&land>0&&!b.air&&cl&&cl.a&&cl.i<5&&whoN()=='Duke'&&Math.hypot(b.vx||0,b.vz||0)>5){dkR=1;if(Math.random()<.6)dkSay('roll',3000)}};
 /* after the hole it is his own highlight, not somebody else's */
 const rcK=react;react=function(n,...a){if(whoN()=='Duke'&&!/^duke/.test(n)){const g=[...RXN.bird,...RXN.won].includes(n),k=g?'dukerun':st=='end'||duffed?'dukeoops':'';if(k&&!seen[k])return rcK(k,...a)}return rcK(n,...a)};
+/* ---------- Quiet in the theater: while a film or a real clip has the screen, the game makes no sound at all ---------- */
+let thOn=0,thG=null;const filmUp=()=>{const F=$('film'),v=$('fv');return vis('show')&&!$('sv').paused||!F.hidden&&!F.classList.contains('out')&&!F.classList.contains('fly')&&!!v.src&&!v.muted&&!v.ended||$('tv').classList.contains('on')&&!tv.muted};
+function theater(){if(!ac||!window.OUT9)return;if(!thG){thG=ac.createGain();OUT9.disconnect();OUT9.connect(thG).connect(ac.destination)}const on=filmUp()?1:0;if(on==thOn)return;thOn=on;const t=ac.currentTime,F=!$('tv').classList.contains('on');if(on&&F)tkStop();for(const g of on&&!F?[thG]:[thG,tkG])if(g)g.gain.setTargetAtTime(on?0:1,t,on?.04:.35)}
+setInterval(theater,60);for(const v of['fv','sv','tvv'])for(const e of['playing','pause','ended','emptied'])$(v).addEventListener(e,()=>setTimeout(theater,0));
+const tkPlayT=tkPlay;tkPlay=async function(...a){return thOn&&!$('tv').classList.contains('on')?0:tkPlayT(...a)};
+{const s=document.createElement('style');s.textContent='@keyframes thT{to{opacity:0}}#slate.snd:has(#film:not([hidden]):not(.fly):not(.out)) :is(h2,#sP,#sL){animation:thT .9s 4.5s forwards}';document.head.append(s)}
