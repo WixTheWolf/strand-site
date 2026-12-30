@@ -148,13 +148,14 @@ class Man{
     if(kind=='point'){const a=ss(0,.35,t);hR=vmix(hR,[.62,1.52+si(t*5)*.015,.12],a);hL=vmix(hL,[.05,1.02,-.24],a);eL=[-.1,-.2,-1];eR=[0,-1,.3];shT=-.35*a;no=1;look=vnor([1,.02,.05])}
     if(kind=='chill'){hR=vmix(hR,[.34,1.24,.20],ss(0,.4,t));eR=[0,-1,.2];look=vnor([1,-.05+.1*si(t*4),0])}
     if(kind=='drink'){const a=ss(.1,.5,t)*ss(2.6,2.1,t);cup=1;hR=vmix([.32,1.16,.20],[.24,1.585,.09],a);eR=[.1,-.7,.8];cupUp=vnor([-.85*a,1,-.1*a]);look=vnor([1,.55*a,0])}
+    if(kind=='shoey'){/* show it to everybody, get down to it, then up it goes, and it keeps going */const a=ss(1.0,1.6,t)*ss(5.9,5.3,t),m=ss(1.7,4.4,t),gl9=a*Math.max(0,si(t*8.5))*.010,lo=a*(1-m);cup=1;hR=vmix([.40,1.27,.09],[.235-.045*m+.10*lo,1.62+.055*m+gl9-.14*lo,.045],a);cupUp=vnor([-(.45+.95*m)*a,1-.45*m*a,-.04*a]);eR=[.05,-.9,.5];const dn9=vnor([1-.45*m*a,(.45+.95*m)*a,0]);hL=vadd(vadd(hR,dn9,-.085),[.02,-.035,-.105]);eL=[.05,-.9,-.5];S[0]+=.13*lo-.05*m*a;S[1]-=.05*lo;P[0]-=.05*lo;look=vnor([1,-.32*lo+.10*(1-a)+(.26+.34*m)*a*(1-lo),0]);no=1}
     if(kind=='shrug'){const a=ss(0,.3,t)*(.8+.2*si(t*3));hL=vmix(hL,[.28,1.16,-.50],a);hR=vmix(hR,[.28,1.16,.50],a);eL=[-.2,-1,-.2];eR=[-.2,-1,.2];S[1]+=.02*a;look=vnor([1,-.1,.35*si(t*2.2)]);no=1}
     if(kind=='back'){const a=ss(0,.5,t);S=vmix(S,[.27,1.32,0],a);P[0]-=.08*a;hR=vmix(hR,[-.20,1.06,.10],a);eR=[-1,-.1,.8];hL=vmix(hL,[.30,.62,-.18],a);look=vnor([1,-.35+.1*si(t*9),0]);no=1}
     if(kind=='slam'){const u=t%1.05,w=t<2.2,up=w?ss(0,.38,u)*ss(.62,.46,u):0;hL=vmix([.42,.92,-.06],[.02,1.86,-.05],up);hR=vadd(hL,[0,-.03,.09]);S[0]+=.16*(1-up);P[1]-=.05*(1-up);eL=[0,-.3,-1];eR=[0,-.3,1];c0=vadd(hL,[-.05,.08,0]);c1=vadd(hL,up>.05?vnor(vmix([.5,-.8,0],[-.7,.7,0],up)):[.45,-.78,0],.9);look=vnor([1,-.7,0])}
     if(kind=='throw'){const r=.62,w=ss(0,.4,t),f=ss(.42,.62,t);hR=vmix(vmix(hR,[-.42,1.55,.38],w),[.58,1.45,.05],f);shT=.9*w-1.6*f;hL=[.22,1.15,-.40];eL=[0,-1,-.4];eR=[-.2,-.4,1];look=vnor([1,.15,-.1]);
       if(t<r){c0=hR;c1=vadd(hR,vnor(vmix([-.6,.8,.2],[.5,.85,0],f)),.92)}else{const q=t-r,c=[.6+q*7.5,1.6+q*6-4.9*q*q,.05-q*1.6],a=q*17;if(c[1]<.1){c[1]=.1}const d=c[1]<=.1?[.7,0,.7]:[Math.cos(a),Math.sin(a),.2];c0=vadd(c,d,-.45);c1=vadd(c,d,.45)}if(t>1.8){hL=[.10,1.0,-.24];hR=[.10,1.0,.24];eL=[-.3,0,-1];eR=[-.3,0,1]}}
     if(kind=='pump'||kind=='chill'||kind=='drink')no=0;fL[1]+=gy(0,-.17);fR[1]+=gy(0,.17);
-    this.pose({P,S,hipT,shT,fL,fR,hL,hR,eL,eR,look,c0,c1:c1||[.3,.04,-.3],noClub:no,cup,cupUp,tilt})}
+    this.pose({P,S,hipT,shT,fL,fR,hL,hR,eL,eR,look,c0,c1:c1||[.3,.04,-.3],noClub:no,cup,cupUp,shoe:kind=='shoey',tilt})}
 }
 /* who is on screen, and what they are doing */
 let hero=null,crowd=[],hAt=null,sw={f:0,ph:'',t:0,fn:null},actK='',actT=0,thrown=0;
