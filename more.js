@@ -22,6 +22,10 @@ document.head.append(Object.assign(document.createElement('style'),{textContent:
 #tuVl{display:block;margin:22px 0 0}#tuV{width:100%;padding:0;min-height:44px;background:none;accent-color:#35d8f5}
 #film video{z-index:0}#film #ff{opacity:0}#film.fly #ff{opacity:1}#film.snd::after{background:linear-gradient(transparent 74%,#060a14d9)}#film::after{z-index:1}
 #slate.snd{padding-bottom:max(5vh,34px)}#slate.snd h2{font-size:clamp(30px,8vw,44px)}#slate.snd p{font-size:15px;margin-top:4px}
+/* one thing to read at a time: while a film with its own words is up, the hole's name waits for the fly-by */
+#slate:has(#film:not([hidden]):not(.fly):not(.out)):not(.dark):is(.reel) :is(#sN,#sP,#sL),#slate.reel.dark:has(#film:not([hidden]):not(.fly):not(.out)) :is(#sN,#sP,#sL),#slate:has(#film.fly) #sL{display:none}#film:not(.fly)::after{display:none}
+#slate.snd:has(#film:not([hidden]):not(.fly):not(.out))::after{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;margin:0;padding:7px 14px;border-radius:18px;background:#081424b3;opacity:1}body:has(#film:not([hidden]):not(.out)) :is(#np,#say){opacity:0!important}
+#tv p{top:0;bottom:auto;padding:7px 10px 20px;background:linear-gradient(#000b,transparent)}
 #slate.tour #sL{display:none}#slate.snd::after{content:'Tap to skip';font-size:13px;opacity:.7;margin-top:10px}#slate.tour{padding-bottom:9vh;background:linear-gradient(transparent 72%,#060a14b0)}
 #tour{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}#tour div{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:14px;text-shadow:0 1px 6px #000;transition:opacity .25s;will-change:transform}#tour b{display:block;padding:5px 11px;border-radius:6px;background:#081424e0;box-shadow:inset 3px 0 0 var(--c,#35d8f5);font-weight:600}#tour i{display:block;width:2px;height:34px;margin:0 auto;background:linear-gradient(var(--c,#35d8f5),transparent)}
 #tourT{position:absolute!important;left:0!important;right:0;top:9vh!important;text-align:center;font-size:15px!important;letter-spacing:.02em}
