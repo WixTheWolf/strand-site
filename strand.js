@@ -10,7 +10,7 @@ const YEARS=[
 {y:2025,at:'Monterey',team:'Team Taliban',score:'33.5 to 26.5',beat:'Team GilGords',won:['Tony Schroe','Fred','J-Bone','Nick','Jason','Kane','Matty O.','P-Mo'],line:'Captain Tony Schroe takes it by the bay. Matty O. makes it seven patches in seven trips.'},
 {y:2026,at:'Gamble Sands',team:'Team J-Bone',beat:'Team Wix',won:['J-Bone','Fred',"D'Arcy",'Tony Schroe','Kerns','Kev','Jason','Shaun','Brett','Matty O.'],line:'Twenty deep in Washington. Captain J-Bone takes down Team Wix. No tally published, the cup says enough.'}];
 /* 2026 field with the handicap index from the official PDF */
-const FIELD=[['Drew',6],['Fred',8.1],['J-Bone',9.2],["D'Arcy",11.9],['Tony Schroe',12.6],['Wix',12.9],['Jack',13.6],['Gord',14.6],['Nick',16.9],['Kerns',18.5],['Hummel',18.8],['Kev',19.5],['Jason',20.2],['Shaun',20.2],['Kane',22.5],['Brett',24.2],['Blonski',24.5],['P-Mo',24.8],['Matty O.',25],['Rhett',25]];
+const FIELD=[['Drew',6],['Fred',8.1],['J-Bone',9.2],["D'Arcy",11.9],['Tony Schroe',12.6],['Wix',12.9],['Jack',13.6],['Gord',14.6],['Nick',16.9],['Kerns',18.5],['Hummel',18.8],['Kev',19.5],['Jason',20.2],['Shaun',20.2],['Kane',22.5],['Brett',24.2],['Blonski',24.5],['P-Mo',24.8],['Matty O.',25],['Rhett',25],['Duke',14]];
 const HCP=Object.fromEntries(FIELD);
 /* Their own words */
 const pickQ=a=>a[Math.random()*a.length|0];

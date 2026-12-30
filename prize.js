@@ -30,11 +30,12 @@ const lockT=n=>{const e=document.createElement('button');e.type='button';e.class
 const p4P=p4UI;p4UI=function(){p4P();$('p4T').append(...lockd())};
 const sdP=sideUI;sideUI=function(){sdP();$('sideW').append(...lockd())};
 /* the Strand Cup: he takes the spot of the last man on his side you did not pick */
-const TM0={Wix:TEAM.Wix.slice(),'J-Bone':TEAM['J-Bone'].slice()},teamS=o=>{for(const s in TEAM)TEAM[s].splice(0,99,...o[s])},LSIDE={Lowell:'Wix',Craig:'J-Bone',Jeff:'J-Bone'};
-const tsP=$('tS').onclick;$('tS').onclick=e=>{const s=memJ('strand-cup');teamS(s&&s.v==1&&!s.over&&s.tm||TM0);if(!(s&&s.v==1&&!s.over)){for(const n of LEGN)if(legIn(n))TEAM[LSIDE[n]].push(n);const l=memJ('strand-cupme');if(Array.isArray(l))mem('strand-cupme',JSON.stringify(l.filter(n=>!LGD[n]||legIn(n))))}return tsP(e)};
-const sgP=$('sqGo').onclick;$('sqGo').onclick=e=>{if(picked.length){for(const s in TEAM){const T1=TEAM[s];for(let i=T1.length;i--;)if(LGD[T1[i]]&&!picked.includes(T1[i]))T1.splice(i,1);for(let i=T1.length;i--&&T1.length>TM0[s].length;)if(!LGD[T1[i]]&&!picked.includes(T1[i]))T1.splice(i,1)}}sgP(e);if(CUP&&!CUP.four){CUP.tm={Wix:TEAM.Wix.slice(),'J-Bone':TEAM['J-Bone'].slice()};save9()}};
+/* D'Arcy's boy plays for his dad's team */
+const XTR=n=>LGD[n]||n=='Duke';const TM0={Wix:TEAM.Wix.slice(),'J-Bone':TEAM['J-Bone'].slice()},teamS=o=>{for(const s in TEAM)TEAM[s].splice(0,99,...o[s])},LSIDE={Lowell:'Wix',Craig:'J-Bone',Jeff:'J-Bone'};
+const tsP=$('tS').onclick;$('tS').onclick=e=>{const s=memJ('strand-cup');teamS(s&&s.v==1&&!s.over&&s.tm||TM0);if(!(s&&s.v==1&&!s.over)){TEAM['J-Bone'].push('Duke');for(const n of LEGN)if(legIn(n))TEAM[LSIDE[n]].push(n);const l=memJ('strand-cupme');if(Array.isArray(l))mem('strand-cupme',JSON.stringify(l.filter(n=>!LGD[n]||legIn(n))))}return tsP(e)};
+const sgP=$('sqGo').onclick;$('sqGo').onclick=e=>{if(picked.length){for(const s in TEAM){const T1=TEAM[s];for(let i=T1.length;i--;)if(XTR(T1[i])&&!picked.includes(T1[i]))T1.splice(i,1);for(let i=T1.length;i--&&T1.length>TM0[s].length;)if(!XTR(T1[i])&&!picked.includes(T1[i]))T1.splice(i,1)}}sgP(e);if(CUP&&!CUP.four){CUP.tm={Wix:TEAM.Wix.slice(),'J-Bone':TEAM['J-Bone'].slice()};save9()}};
 const tfP=$('tF').onclick;$('tF').onclick=e=>{teamS(TM0);return tfP(e)};
-const sqP=squadUI;squadUI=function(){sqP();if($('squad').dataset.m=='cup')return;const D=document.createElement('div'),h=document.createElement('h3'),G=document.createElement('div');h.textContent='The unlockables';G.className='sq a';for(const n of LEGN){if(!pzGot(LGD[n])){G.append(lockT(n));G.lastChild.onclick=()=>{show('squad',false);pzOpen()};continue}const e=document.createElement('button');e.type='button';e.dataset.n=n;e.setAttribute('aria-pressed',focus==n);const i=document.createElement('img'),b=document.createElement('span');i.src=FACE(n);i.alt='';b.textContent=n;e.append(i,b);G.append(e)}D.append(h,G);$('sqT').append(D)};
+const sqP=squadUI;squadUI=function(){sqP();if($('squad').dataset.m=='cup')return;const D=document.createElement('div'),h=document.createElement('h3'),G=document.createElement('div');h.textContent='The next generation, and the unlockables';G.className='sq a';for(const n of ['Duke',...LEGN]){if(LGD[n]&&!pzGot(LGD[n])){G.append(lockT(n));G.lastChild.onclick=()=>{show('squad',false);pzOpen()};continue}const e=document.createElement('button');e.type='button';e.dataset.n=n;e.setAttribute('aria-pressed',focus==n);const i=document.createElement('img'),b=document.createElement('span');i.src=FACE(n);i.alt='';b.textContent=n;e.append(i,b);G.append(e)}D.append(h,G);$('sqT').append(D)};
 /* ---------- Counting ---------- */
 const meUp=()=>mode=='fun'||mode=='contest'||!botUp();
 const hoP=holeOut;holeOut=function(n,pre=''){const me=meUp(),d=n-hole.par,ok=me&&!aced;hoP(n,pre);if(!ok)return;pzAdd('hole');if(pre=='Picked up. ')return;if(d==0)pzAdd('par');if(d==-1)pzAdd('bird');if(d<=-2||n==1)pzAdd('eag')};
@@ -101,3 +102,13 @@ const hmP=home;home=function(){teamS(TM0);window.GOLDC=null;show('rev',false);rv
 pzNew(1);pzSave();legF();LAY.push('#rev h2','#rev p','#rev .row');if(st=='title'&&!$('title').hidden)home();
 /* a club pro misses by half as much, and nothing gets to him */
 const lvP=proLv;proLv=function(){const L=lvP();if(L[0]=='Lowell')for(let i=2;i<6;i++)L[i]*=.5;return L};
+/* ---------- Duke is a full player. He just does not drink, get heckled, or get the dirty clips ---------- */
+const DKX=/\b(wife|drink|drunk|drinks|beers?|transfusion|marg|margs|hungover|wine|booze|whiskey|smok\w*|cigar|lawyer|divorce|bitch|fuck\w*|shit\w*|damn|hell|ass|panty|tits|dick|balls)\b/i,dkIn=()=>!!(RD&&RD.players&&RD.players.some(p=>p.name=='Duke')||(mode=='fun'||window.RUN7)&&FUNW=='Duke'),dkT=(n,t)=>n=='Duke'&&!pro('Duke').yap.includes(t)?fresh(pro('Duke').yap):t;
+const syD=say;say=function(n,t,...a){if(t&&dkIn()){if(n=='Duke'&&DKX.test(t))t=dkT(n,t);else if(whoN()=='Duke'&&DKX.test(t))return}return syD(n,t,...a)};
+const s4D=scene4;scene4=function(o,d){if(dkIn()&&o.L)o={...o,L:o.L.map(l=>l[0]=='Duke'&&DKX.test(l[1])?[l[0],dkT('Duke',l[1]),...l.slice(2)]:l)};return s4D(o,d)};
+const rcD=react;react=function(n,...a){return rcD(n=='panty'&&dkIn()?'amazing':n,...a)};
+const r9D=real9;real9=function(...a){const k=dkIn();for(const q of REALQ)if(/panty/.test(q.t))q.w=k?'-':undefined;return r9D(...a)};
+const hkD=heck4;heck4=function(n){if(n!='Duke')hkD(n)};
+const shD=shame5;shame5=function(){const A=shD().filter(x=>x[1]!='Duke');return A.length||!dkIn()?A:[['The Participation Award',CUP.G.find(n=>n!='Duke'&&n!=CUP.me),'Lost some dignity to a six year old.']]};
+const c6D=chat6;chat6=function(){return c6D().map(([n,t])=>[n,dkIn()&&DKX.test(t)&&(n=='Duke'||/Duke/.test(t))?'Easiest money ever made.':t])};
+const fgD=funGo;funGo=function(k){if(FUNW=='Duke'&&(k=='dp'||k=='co')){pop7('Duke is the designated driver','s',2400);return}return fgD(k)};
