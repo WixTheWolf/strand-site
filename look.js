@@ -42,20 +42,32 @@ function lookDraw(dt){if(COV)return;if(!FX.on||!rtM){gl.render(scene,cam);return
   o.t.value=rtM.texture;o.b.value=gb.texture;o.d.value=rtM.depthTexture;o.r.value.set(FX.w,FX.h);o.gl.value=uni.uNt.value?.85:.50;o.nt.value=uni.uNt.value;fxP(F_out,null)}
 
 /* ---------- The real swings: his own footage, then the ball ---------- */
+/* his own footage, every clip there is: file, impact, and what kind of shot it is. t off the tee with a big club, i an iron off a tee, f from the grass, r rough and worse, c a chip, p a putt */
+const SWF={wix:[['wix0',1.45,'i'],['wix1',1.45,'t'],['wix2',1.45,'fr']],nick:[['nick0',1.45,'i'],['nick1',.67,'t'],['nick4',1.45,'t'],['nick7',1.45,'t'],['nick3',1.45,'i'],['nick2',1.45,'if'],['nick5',.71,'f']],
+ tonyschroe:[['tonyschroe0',1.45,'i'],['tonyschroe1',1.45,'i'],['tonyschroe4',1.45,'t'],['tonyschroe2',1.45,'i'],['tonyschroe5',1.45,'i'],['tonyschroe3',1.45,'fr']],fred:[['fred0',1.45,'i'],['fred2',1.45,'t']],kev:[['kev0',1.45,'i'],['kev1',1.45,'t'],['kev2',1.45,'t'],['kev3',1.03,'f'],['kev4',1.45,'fr'],['kevputt',1.45,'p']],
+ rhett:[['rhett0',1.45,'t'],['rhett1',1.21,'t']],jbone:[['jbone0',1.08,'t']],pmo:[['pmo5',1.45,'i']],gord:[['gord0',1.45,'t']],darcy:[['darcy0',1.3,'t'],['darcy1',.53,'t']],hummel:[['hummel0',.74,'t'],['hummel1',1.45,'rc']],blonski:[['blonski0',1.45,'ti']],
+ drew:[['drew0',1.45,'ti'],['drew5',1.4,'i'],['drew2',1.45,'rb']],kane:[['kane5',1.45,'t'],['kane1',1.45,'t'],['kane3',1.45,'i']],mattyo:[['mattyo0',1.45,'ti'],['mattyo1',1.45,'ti'],['mattyo2',1.45,'t'],['mattyo3',1.45,'i']],brett:[['brett0',1.45,'i'],['brett1',1.45,'i']],duke:[['duke0',1.6,'ti']]};
 /* seconds into each clip when the club meets the ball */
-const SWT={wix:[1.45,1.45],nick:[1.45,0.67],tonyschroe:[1.45,1.45],fred:[1.45],kev:[1.45,1.45],rhett:[1.45,1.21],jbone:[1.08],pmo:[1.45],gord:[1.45],darcy:[1.3],hummel:[0.74],blonski:[1.45],drew:[1.45,1.4],kane:[1.45,1.45],mattyo:[1.45,1.45,1.45],brett:[1.45,1.45],duke:[1.6]};
+const SWT={};for(const k in SWF)SWT[k]=SWF[k].map(a=>a[1]);
 /* the blue bucket hat is Matty O., the grey cap in the desert and the one with no shirt are Kane. P-Mo is the white shirt and olive shorts, Drew the light blue hat */
-const swFile=(k,n)=>'sw_'+({pmo0:'pmo5',drew1:'drew5',kane0:'kane5'}[k+n]||k+n)+'.mp4';
-let swMode=0,cutHit=0,cutF=null,cutK=0,cutOkd=0;try{swMode=clamp(+(localStorage.getItem('strand-real')||0)||0,0,2)}catch(e){}
-const cutv=$('cutv'),swKey=n=>n.toLowerCase().replace(/[^a-z]/g,''),cutTurn={},SWM=['tee shots','every full shot','off'];
-const swL=()=>{$('mRl').textContent='Real swings: '+SWM[swMode]};swL();$('mRl').onclick=()=>{swMode=(swMode+1)%3;try{localStorage.setItem('strand-real',String(swMode))}catch(e){}swL()};
-const cutWant=()=>{if(mode=='fun'&&(!FUN||FUN.t!='drive'||FUN.n))return null;if(swMode==2||calm||mode=='contest'||!cl||!cl.a||cl.n=='Chip'||window.__hold&&!window.__cut)return null;if(swMode==0&&shots>0)return null;if(swMode==1&&shots>0&&carry<45)return null;const k=swKey(whoN());return SWT[k]?k:null};
+const swFile=(k,n)=>'sw_'+SWF[k][n][0]+'.mp4';
+let swMode=0,cutHit=0,cutF=null,cutK=0,cutOkd=0;try{const o=localStorage.getItem('strand-real');swMode=clamp(+(localStorage.getItem('strand-swings')??(o=='2'?2:0))||0,0,2)}catch(e){}
+const cutv=$('cutv'),swKey=n=>n.toLowerCase().replace(/[^a-z]/g,''),cutTurn={},SWM=['every shot we have','tee shots only','off'];
+const swL=()=>{$('mRl').textContent='Real swings: '+SWM[swMode]};swL();$('mRl').onclick=()=>{swMode=(swMode+1)%3;try{localStorage.setItem('strand-swings',String(swMode))}catch(e){}swL()};
+/* what kind of shot is this, best match first */
+const swKind=()=>{if(!cl)return'';if(!cl.a)return'p';if(!shots)return hole&&hole.par==3||carry<150?'it':'ti';if(cl.n=='Chip'||carry<45)return lie=='rough'?'c':'';return lie=='sand'?'':lie=='beach'||lie=='rock'?'b':lie=='rough'?'rfi':'fi'};
+const SWU={};let swNo=0,swPk='',swPi=-1;
+/* the one he has not shown for longest that fits. A tee shot always gets one, the rest only when it is not a repeat */
+function swPick(k){const K=swKind(),key=[k,K,hits,hole&&hole.name||cur].join();if(key==swPk)return swPi;swPk=key;swPi=-1;const L=[...K].map(q=>SWF[k].map((a,i)=>[a,i]).filter(([a])=>a[2].includes(q)).map(([a,i])=>[SWU[a[0]]??-99-Math.random(),i]));
+  if(!shots&&L[0]&&L[0].length<2&&L[1]){L[0]=[...L[0],...L[1]];L.length=1}for(const l of L){if(!l.length)continue;const[u,i]=l.sort((x,y)=>x[0]-y[0])[0];if(shots&&swNo-u<(K=='p'||K=='c'?12:5))continue;swPi=i;break}
+  if(window.__swi!=null&&SWF[k][window.__swi])swPi=window.__swi;return swPi}
+const cutWant=()=>{if(mode=='fun'&&(!FUN||FUN.t!='drive'||FUN.n))return null;if(swMode==2||calm||mode=='contest'||!cl||window.__hold&&!window.__cut)return null;if((swMode==1||mode=='fun')&&shots>0)return null;const k=swKey(whoN());return SWF[k]&&swPick(k)>=0?k:null};
 /* have the next man's clip downloaded before he swings */
-function cutLoad(){const k=cutWant();if(!k||cutF)return;const n=(cutTurn[k]||0)%SWT[k].length,u='media/'+swFile(k,n);if(cutv.dataset.u!=u){cutv.dataset.u=u;cutv.preload='auto';cutv.src=u;cutv.load()}}
+function cutLoad(){const k=cutWant();if(!k||cutF)return;const u='media/'+swFile(k,swPi);if(cutv.dataset.u!=u){cutv.dataset.u=u;cutv.preload='auto';cutv.src=u;cutv.load()}}
 function cutPrime(){cutv.muted=true;cutv.src='media/sw_hummel0.mp4';cutv.dataset.u='';const p=cutv.play();if(p)p.then(()=>{if(!cutF)cutv.pause()}).catch(()=>{});cutv.muted=false}
 /* returns true if the real swing is on screen; go() launches the ball */
-function cutGo(go){const k=cutWant();if(!k)return false;cutLoad();const n=(cutTurn[k]||0)%SWT[k].length,hit=SWT[k][n],id=++cutK,nm=whoN(),t0=performance.now();let shown=0;cutTurn[k]=(cutTurn[k]||0)+1;cutF=go;sw.fn=null;sw.ph='hold';
-  $('cutN').textContent=nm;$('cutT').textContent=cl.n+', '+Math.round(pinDist()*YD)+' yards to the pin';$('cut').classList.toggle('fl',isL(nm)!=LEFTY.includes(nm));
+function cutGo(go){swNo++;const k=cutWant();if(!k)return false;cutLoad();const n=swPi,hit=SWT[k][n],id=++cutK,nm=whoN(),t0=performance.now();let shown=0;SWU[SWF[k][n][0]]=swNo;cutTurn[k]=(cutTurn[k]||0)+1;cutF=go;sw.fn=null;sw.ph='hold';
+  $('cutN').textContent=nm;$('cutT').textContent=cl.a?cl.n+', '+Math.round(pinDist()*YD)+' yards to the pin':'Putter, '+Math.max(1,Math.round(pinDist()*YD*3))+' feet';$('cut').classList.toggle('fl',isL(nm)!=LEFTY.includes(nm));
   cutv.muted=!!muted;try{cutv.currentTime=0}catch(e){}const p=cutv.play();if(p)p.catch(()=>{if(id==cutK){cutv.muted=true;cutv.play().catch(()=>{})}});
   const w=()=>{if(id!=cutK||!cutF)return;const t=cutv.currentTime,el=(performance.now()-t0)/1000;if(!shown&&!cutv.paused&&t>.02&&cutv.videoWidth){shown=1;$('cut').classList.add('on');duck(1)}
     if(skipB||t>=hit+.62||cutv.ended&&shown||el>4.5)return cutEnd(shown&&!cutv.muted);if(!shown&&el>.9||cutv.error)return cutBack();requestAnimationFrame(w)};requestAnimationFrame(w);return true}
