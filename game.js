@@ -38,7 +38,7 @@ function yearFilm(i){const y=YEARS[i].y,F=$('film'),v=$('fv');skipFilm=null;F.cl
 function filmOff(){const F=$('film'),v=$('fv');if(F.hidden)return;F.classList.add('out');setTimeout(()=>{if(F.classList.contains('out')){F.hidden=true;v.pause();v.removeAttribute('src');v.load()}},950)}
 /* short real clips as reactions, with their own sound */
 let seen={},primed=0,tvN=0;const tv=$('tvv');
-function prime(){if(primed)return;primed=1;fxLoad();tkLoad('booth');tkLoad('real');cutPrime();tv.src=M('r_cart.mp4');tv.muted=false;const p=tv.play();if(p)p.then(()=>{if(!$('tv').classList.contains('on'))tv.pause()}).catch(()=>{})}
+function prime(){if(primed)return;primed=1;fxLoad();/* the booth is seven megabytes: it lets a film go first */{let n9=0;const k9=setInterval(()=>{const v=$('fv'),e=v.buffered&&v.buffered.length?v.buffered.end(v.buffered.length-1):0;if(st=='load'&&!$('film').hidden&&!(v.duration&&e>v.duration-1)&&++n9<25)return;if(++n9<3)return;clearInterval(k9);tkLoad('real');tkLoad('booth')},1000)}cutPrime();tv.src=M('r_bye.mp4');tv.muted=false;const p=tv.play();if(p)p.then(()=>{if(!$('tv').classList.contains('on'))tv.pause()}).catch(()=>{})}
 function react(n,once){if(calm||st!='end'&&botUp()||once&&seen[n])return false;seen[n]=1;const id=++tvN,go2=()=>{if(id!=tvN)return;$('tvc').textContent=CLIP[n];$('tv').classList.add('on');if(!tv.muted)duck(1)};
   $('tv').classList.remove('on');tv.onplaying=go2;tv.onended=()=>{if(id==tvN)setTimeout(()=>id==tvN&&tvOff(),500)};tv.onerror=()=>{if(id==tvN)tvOff()};tv.src=M('r_'+n+'.mp4');tv.muted=muted;const p=tv.play();if(p)p.catch(()=>{if(id==tvN){tv.muted=true;tv.play().catch(()=>{})}});return true}
 function tvOff(){tvN++;$('tv').classList.remove('on');tv.onplaying=null;if(primed)tv.pause();duck(0)}

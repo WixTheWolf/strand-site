@@ -52,7 +52,7 @@ const swL=()=>{$('mRl').textContent='Real swings: '+SWM[swMode]};swL();$('mRl').
 const cutWant=()=>{if(mode=='fun'&&(!FUN||FUN.t!='drive'||FUN.n))return null;if(swMode==2||calm||mode=='contest'||!cl||!cl.a||cl.n=='Chip'||window.__hold&&!window.__cut)return null;if(swMode==0&&shots>0)return null;if(swMode==1&&shots>0&&carry<45)return null;const k=swKey(whoN());return SWT[k]?k:null};
 /* have the next man's clip downloaded before he swings */
 function cutLoad(){const k=cutWant();if(!k||cutF)return;const n=(cutTurn[k]||0)%SWT[k].length,u='media/'+swFile(k,n);if(cutv.dataset.u!=u){cutv.dataset.u=u;cutv.preload='auto';cutv.src=u;cutv.load()}}
-function cutPrime(){cutv.muted=true;cutv.src='media/sw_wix0.mp4';cutv.dataset.u='';const p=cutv.play();if(p)p.then(()=>{if(!cutF)cutv.pause()}).catch(()=>{});cutv.muted=false}
+function cutPrime(){cutv.muted=true;cutv.src='media/sw_hummel0.mp4';cutv.dataset.u='';const p=cutv.play();if(p)p.then(()=>{if(!cutF)cutv.pause()}).catch(()=>{});cutv.muted=false}
 /* returns true if the real swing is on screen; go() launches the ball */
 function cutGo(go){const k=cutWant();if(!k)return false;cutLoad();const n=(cutTurn[k]||0)%SWT[k].length,hit=SWT[k][n],id=++cutK,nm=whoN(),t0=performance.now();let shown=0;cutTurn[k]=(cutTurn[k]||0)+1;cutF=go;sw.fn=null;sw.ph='hold';
   $('cutN').textContent=nm;$('cutT').textContent=cl.n+', '+Math.round(pinDist()*YD)+' yards to the pin';$('cut').classList.toggle('fl',isL(nm)!=LEFTY.includes(nm));
