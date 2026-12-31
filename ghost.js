@@ -70,7 +70,7 @@ const ghAv=(n,c='av')=>{if(ghNm(n)){const i=document.createElement('img');i.src=
 /* ---------- The end of it ---------- */
 function ghEnd(n){const G=GH;G.res=n;over='ghost';$('next').textContent='Face the ghost';$('sub').textContent=`You made ${n}. ${ghPoss(sn(G.g.n))} ghost made ${G.g.s}.`;G.up=rpc('strand_ghost_run',{p_id:G.g.id,p_name:G.me,p_score:n}).then(r=>{G.g.tries=r.tries;G.g.beat=r.beat;return 1}).catch(()=>0)}
 const nxG9h=$('next').onclick;$('next').onclick=()=>{if(over=='ghost'&&GH){tvOff();show('end',false);return ghRes()}return nxG9h()};
-const hmG9h=home;home=function(){const G=GH;GH=null;GR={};ghWant=0;document.body.classList.remove('gho9');for(const i of['gho','ghN','ghC','gL'])show(i,false);ghRecOff();if(G&&G.tee0!=gsTee){teesUp(G.tee0)}hmG9h();if(!ghBoot&&st=='title'){ghBoot=1;ghLink()}};let ghBoot=0;
+const hmG9h=home;home=function(){const G=GH;GH=null;GR={};ghWant=0;document.body.classList.remove('gho9');for(const i of['gho','ghN','ghC','gL'])show(i,false);ghRecOff();if(G&&G.tee0!=gsTee){teesUp(G.tee0)}hmG9h();if(!ghBoot&&st=='title'&&window.ALL9){ghBoot=1;ghLink()}};let ghBoot=0;
 const agG9h=goHole;goHole=function(...a){show('gL',false);return agG9h(...a)};
 /* ---------- Pages ---------- */
 const ghEl=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},ghBt=(x,f,q)=>{const e=ghEl('button',q?'q':'',x);e.type='button';e.onclick=f;return e};
