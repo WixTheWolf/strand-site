@@ -271,7 +271,7 @@ function loop(t){if(dead)return;requestAnimationFrame(loop);const raw=(t-last)/1
   if(st!='load'&&++fr>40&&raw<.3){slowN=raw>.027?slowN+1:Math.max(0,slowN-1);if(slowN>35&&FX.on&&FX.auto){if(FX.ao!==0)FX.ao=0;else FX.on=0;slowN=0;fr=0}else if(slowN>35&&PR>.8){PR=Math.max(.8,PR*.82);slowN=0;size()}}}
 (async()=>{try{
   const img=$('logo');await Promise.race([img.decode?img.decode().catch(()=>{}):0,new Promise(r=>setTimeout(r,6000))]);
-  rig(img.naturalWidth?img:null);size();await Promise.race([pics(),new Promise(r=>setTimeout(r,9000))]);await buildHole(8,t=>{$('go').textContent=t;return tick()});cur=8;while(!window.FUNOK)await tick();newWindSafe();home();draw(.016);$('go').onclick=go;
+  rig(img.naturalWidth?img:null);size();await Promise.race([pics(),new Promise(r=>setTimeout(r,9000))]);const W8=memJ('strand-sow'),o8=W8&&W8.d&&W8.day!=new Date().toDateString()&&!location.search;if(o8)for(const t9=performance.now();!window.soOpen&&performance.now()-t9<15e3;)await tick();const h8=o8&&HOLES[W8.h]?W8.h:8;await buildHole(h8,t=>{$('go').textContent=t;return tick()});cur=h8;while(!window.FUNOK)await tick();newWindSafe();home();if(o8&&window.soOpen)soOpen(W8);draw(.016);$('go').onclick=go;
   if(!window.__hold)requestAnimationFrame(loop)}catch(e){fail('Setup stopped partway.',e)}})();
 function newWindSafe(){flag.rotation.y=.4}
 window.LL={draw,get s(){return{st,mode,cur,shots,ballN,lie,club:cl&&cl.n,d:+pinDist().toFixed(1),card:RD&&RD.players.map(p=>p.card)}},hit:(c,a=0)=>{carry=c;aim=a;preview()},swing,setClub:i=>{setClub(i);aimCam()},info:()=>({pin:PIN,pos,bag,ci,target,max:cl.max}),look:(p,t)=>{st='x';cp.set(...p);ct.set(...t)}};

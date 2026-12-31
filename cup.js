@@ -52,7 +52,7 @@ function swingCam(dt){const m=getMan(-1,swN),y=hAt.yaw,c=Math.cos(y),s=Math.sin(
   const T1=Math.max(.42,m.P.sw[1]*.9),dn=m.P.sw[6]||.28,T2=T1+dn;swF=swT<T1?tp*ss(0,1,swT/T1):swT<T2?tp*(1-((swT-T1)/dn)**2):-(swC.a?2.3:.34)*ss(0,1,(swT-T2)/.5);swR=swT<T2?1:2;pos=swT<T2?{x:hAt.x,y:hAt.y+R,z:hAt.z}:{...rec[Math.min(rec.length-1,(swT-T2)*60|0)]};m.place(hAt.x,hAt.y,hAt.z,y);m.swing(swF,{f0:swC.a?tp:undefined,dn:swC.a&&swT>T1&&swT<T2,putt:!swC.a,len:swC.a?mix(1.05,.88,clamp(swC.i/10,0,1)):.86,wood:swC.i<3,rel:swT>T1?ss(0,.55,swF/tp):1,tf:swC.a?Math.max(0,swT-T2):0});
   if(swT>=T2&&!swH){swH=1;hitS(swC.a?'swing':'putt',.8)}if(swT>T2+(swC.a?(/kick|recoil/.test(m.P.sw[5])?1.5:.85):.4)){swR=0;swH=0;rp=swC.a?Math.max(0,(land>0?land:0)-150):0;cut=true}}
 let swH=0;
-const groupN=()=>mode=='cup'&&U?U.flatMap(u=>u.who).filter(n=>n!=whoN()):mode=='round'&&RD?RD.players.map(p=>p.name).filter(n=>n!=whoN()&&!n.match(/^(Sandy|Marlin|Captain)$/)):[];
+let groupN=()=>mode=='cup'&&U?U.flatMap(u=>u.who).filter(n=>n!=whoN()):mode=='round'&&RD?RD.players.map(p=>p.name).filter(n=>n!=whoN()&&!n.match(/^(Sandy|Marlin|Captain)$/)):[];
 
 /* ---------- The Strand Cup ---------- */
 const RIVAL={Duke:"D'Arcy",Rhett:'Kev',Kev:'Rhett',Wix:'J-Bone','J-Bone':'Wix',Nick:'Tony Schroe','Tony Schroe':'Nick',Gord:'Matty O.','Matty O.':'Gord'};
