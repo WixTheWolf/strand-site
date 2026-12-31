@@ -19,7 +19,7 @@ const CREW={ring:[],pool:[],pre:null,clips:[],jobs:[],at:0,cost:0,n:0,last:null,
 const crOK=()=>four()&&CUP&&CUP.G&&!skipB&&!CREW.off&&!calm&&!CUP.gg&&!cineF&&/^(swing|fly|wait|chat|end)$/.test(st)&&!document.hidden&&!$('cut').classList.contains('on');
 function crewGrab(){const now=performance.now();if(!crOK()||now-CREW.at<1000/crFps-6)return;const R0=CREW.ring;if(R0.length&&now-R0[R0.length-1].t>400)while(R0.length)CREW.pool.push(R0.shift().c);CREW.at=now;
   const A9=clamp(cv.height/cv.width,.42,2.2),W=A9>1?400:640,H=Math.round(W*A9);let c=R0.length>=26?R0.shift().c:CREW.pool.pop()||document.createElement('canvas');if(c.width!=W||c.height!=H){c.width=W;c.height=H;c.x9=c.getContext('2d',{alpha:false})}
-  const s=Math.max(W/cv.width,H/cv.height),t0=performance.now();try{c.x9.drawImage(cv,(W-cv.width*s)/2,(H-cv.height*s)/2,cv.width*s,cv.height*s)}catch(e){CREW.off=1;return}const ms=performance.now()-t0;CREW.n++;CREW.cost+=(ms-CREW.cost)*.1;if(CREW.n>30&&CREW.cost>14&&!window.__crew)CREW.off=1;R0.push({c,t:now})}
+  const s=Math.max(W/cv.width,H/cv.height),t0=performance.now();try{c.x9.drawImage(cv,(W-cv.width*s)/2,(H-cv.height*s)/2,cv.width*s,cv.height*s)}catch(e){CREW.off=1;return}const ms=performance.now()-t0;CREW.n++;CREW.cost+=(ms-CREW.cost)*.1;if(CREW.n>30&&CREW.cost>8&&!window.__crew)CREW.off=1;R0.push({c,t:now})}
 const crTake=(n,sk=0)=>{const R0=CREW.ring,e=R0.length-sk;return R0.splice(Math.max(0,e-n),Math.min(n,e))};
 /* turned into small pictures one at a time, between frames, so nobody feels it */
 function crEnc(L,put){const B=[];L.forEach((f,i)=>CREW.jobs.push(()=>new Promise(ok=>{const d=()=>{CREW.pool.push(f.c);if(i==L.length-1)put(B.filter(Boolean));ok()};try{f.c.toBlob(b=>{B[i]=b;d()},'image/jpeg',.8)}catch(e){d()}})));crRun()}

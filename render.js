@@ -27,7 +27,11 @@ vec3 lit2(vec2 p){vec2 u=(p-uO)/uSz;vec3 c=texture2D(uLit,u).rgb;vec2 q=p-uBall.
 float shm(vec3 w,float bi){if(uSon<.5)return 1.;vec4 q=uSM*vec4(w,1.);vec3 p=q.xyz*.5+.5;if(p.x<.01||p.y<.01||p.x>.99||p.y>.99||p.z>1.)return 1.;float s=0.,a=h1(gl_FragCoord.xy)*6.28;for(int i=0;i<6;i++){float r=(float(i)+.6)/6.*.0022;s+=step(p.z-bi,upk(texture2D(uSD,p.xy+r*vec2(cos(a),sin(a)))));a+=2.4;}return s/6.;}
 vec4 film(vec3 c){c*=.50;c=mix(vec3(dot(c,vec3(.3,.55,.15))),c,1.12);c=max(c,0.);c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);c=pow(clamp(c,0.,1.),vec3(.4545));return vec4(c+(h1(gl_FragCoord.xy+fract(uT)*91.)-.5)*.022,1.);}
 `;
-const mat=(v,f,o={})=>new T.ShaderMaterial({uniforms:uni,vertexShader:LIB+v,fragmentShader:LIB+FILM+f,...o});
+/* The same random pattern, worked out once and kept in a small picture. Asking for it is far cheaper than doing the sum on every dot of the screen, sixty times a second */
+{const f=Math.fround,fr=x=>x-Math.floor(x),N=256,d=new Uint8Array(N*N*4);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const X=x>127?x-256:x,Y=y>127?y-256:y;let a=f(fr(f(X*f(.1031)))),b=f(fr(f(Y*f(.1030))));const k=f(a*(b+33.33)+b*(a+33.33));a=f(a+k);b=f(b+k);const v=Math.round(fr(f(f(a+b)*a))*255),i=(y*N+x)*4;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}
+ const t=new T.DataTexture(d,N,N);t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=t.magFilter=T.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;uni.uNoi={value:t}}
+const LIBF=LIB.replace(/float ns\(vec2 p\)\{.*\}\n/,'uniform sampler2D uNoi;float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return texture2D(uNoi,(i+f+.5)*.00390625).r;}\n');
+const mat=(v,f,o={})=>new T.ShaderMaterial({uniforms:uni,vertexShader:LIB+v,fragmentShader:LIBF+FILM+f,...o});
 let cv=$('c'),gl;
 for(const o of[{antialias:true,powerPreference:'high-performance'},{antialias:false},{antialias:false,precision:'mediump'}]){try{gl=new T.WebGLRenderer({canvas:cv,...o});break}catch(e){const n=cv.cloneNode();cv.replaceWith(n);cv=n;gl=null}}
 if(!gl)throw Error('no WebGL');
@@ -37,7 +41,8 @@ const scene=new T.Scene(),cam=new T.PerspectiveCamera(42,1,.08,6000);
 const add=(g,m,o=0)=>{const x=new T.Mesh(g,m);x.frustumCulled=false;x.renderOrder=o;scene.add(x);return x};
 const STD=`gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);`;
 
-const M_land=mat(`varying vec3 w,n;void main(){w=position;n=normal;${STD}}`,`varying vec3 w,n;void main(){
+/* inside an if the graphics chip needs to be told how far apart two dots are */const TG=gl.capabilities.isWebGL2?'#define TG(s,u,x,y) texture2DGradEXT(s,u,x,y)\n':'#define TG(s,u,x,y) texture2D(s,u)\n';
+const M_land=mat(`varying vec3 w,n;void main(){w=position;n=normal;${STD}}`,TG+`varying vec3 w,n;void main(){vec3 wx=dFdx(w),wy=dFdy(w);
  vec3 N=normalize(n),v=normalize(cameraPosition-w);float D=length(cameraPosition-w),nr=exp(-D*.025);vec4 m=mk(w.xz);vec3 s=(m.rgb*255.-127.5)/16.;
  float a=fb(w.xz*.09),b=fb(w.xz*.7+3.),f=ns(w.xz*vec2(38.,24.)),e=max(fwidth(s.x),.06);
  vec3 rough=mix(uRo[0],uRo[1],smoothstep(.25,.65,a))*(.72+.6*b)*(1.-.35*nr+.7*nr*f);
@@ -46,18 +51,18 @@ const M_land=mat(`varying vec3 w,n;void main(){w=position;n=normal;${STD}}`,`var
  vec3 c=mix(mown,rough,smoothstep(-e,e+.25,s.z+(b-.45)*.5));c=mix(grn,c,smoothstep(-e,e,s.x));
  vec2 tp=w.xz,se=normalize(uSun.xz)*.012;vec3 t1=texture2D(uTurf,tp*1.35).rgb*2.,t2=texture2D(uTurf,mat2(.8,.6,-.6,.8)*tp*.31+.3).rgb*2.;float ls=1.-smoothstep(.2,.7,uSun.y)*.5,
   re=(t1.g-texture2D(uTurf,tp*1.35+se).g*2.)*.45*ls;t1=mix(vec3(t1.g),t1,.3);t2=mix(vec3(t2.g),t2,.3);vec3 gx=mix(vec3(1.),pow(t1,vec3(1.05))*mix(vec3(1.),t2,.45)*(1.+re),uPh);
-  float g5=texture2D(uGrd,tp*.7).b*2.,g6=texture2D(uGrd,mat2(.6,-.8,.8,.6)*tp*.13).b*2.;vec3 gg=vec3(mix(1.,mix(1.,g5,.75)*mix(1.,g6,.5),uPh));
-  vec3 k1=texture2D(uGrd,tp*.33).rgb*2.,k2=texture2D(uGrd,mat2(.8,-.6,.6,.8)*tp*.075).rgb*2.;float dirt=mix(1.,pow(k1.b,1.2)*mix(1.,k2.b,.8)*mix(1.,k2.r,.35),uPh);
+  /* the green's own grain only on greens, dry dirt only in the desert */vec3 gg=vec3(1.);if(s.x<e){float g5=TG(uGrd,tp*.7,wx.xz*.7,wy.xz*.7).b*2.,g6=TG(uGrd,mat2(.6,-.8,.8,.6)*tp*.13,wx.xz*.13,wy.xz*.13).b*2.;gg=vec3(mix(1.,mix(1.,g5,.75)*mix(1.,g6,.5),uPh));}
+  float dirt=1.;if(uDes>.01&&s.z>-2.){vec3 k1=TG(uGrd,tp*.33,wx.xz*.33,wy.xz*.33).rgb*2.,k2=TG(uGrd,mat2(.8,-.6,.6,.8)*tp*.075,wx.xz*.075,wy.xz*.075).rgb*2.;dirt=mix(1.,pow(k1.b,1.2)*mix(1.,k2.b,.8)*mix(1.,k2.r,.35),uPh);}
   mown=mix(mown,vec3(dot(mown,vec3(.3,.55,.15)))*vec3(1.06,1.,.80),.26*uPh);grn=mix(grn,vec3(dot(grn,vec3(.3,.55,.15)))*vec3(1.03,1.,.82),.22*uPh);
   /* firm fescue: no stripes, olive going to gold where it is thirsty */if(uFes>.5){float dy=smoothstep(.30,.62,fb(w.xz*.045+7.)*.7+b*.3);mown=mix(mown,mix(vec3(.150,.165,.050),vec3(.285,.235,.090),dy)*(.82+.36*b)*(1.-.2*nr+.4*nr*f),.78);grn=mix(grn,mix(vec3(.135,.185,.058),vec3(.205,.205,.078),dy)*(.92+.16*b),.62);}
   rough=mix(rough,vec3(dot(rough,vec3(.3,.55,.15)))*vec3(1.06,1.,.66),.34*uPh*(1.-uDes));c=mix(mown*gx,rough*mix(gx,vec3(dirt),uDes),smoothstep(-e,e+.25,s.z+(b-.45)*.5));c=mix(grn*gg,c,smoothstep(-e,e,s.x));
  float steep=smoothstep(.80,.62,N.y+(b-.45)*.2);
- float str=fb(vec2(w.y*1.1+a*6.,(w.x+w.z)*.07));vec3 rock=mix(uRk[0],uRk[1],smoothstep(.2,.7,str))*(.35+1.4*fb(vec2((w.x-w.z)*.55,w.y*.35)))*(.65+.7*smoothstep(.3,.6,fb(vec2(w.x*.9+w.z*.4,w.y*2.2))));
- {float q=w.x*.7+w.z*.7,q2=w.x-w.z*.8;float r1=texture2D(uGrd,vec2(q*.10,w.y*.12)).r*2.,r2=texture2D(uGrd,vec2(q2*.031+.4,w.y*.045)).r*2.,r3=texture2D(uGrd,vec2(q*.10,w.y*.12)+vec2(.006,.008)).r*2.;rock*=mix(1.,pow(r1,1.5)*r2*(1.+(r1-r3)*.8)*1.15,uPh);}
+ vec3 rock=c;if(steep>.002){float str=fb(vec2(w.y*1.1+a*6.,(w.x+w.z)*.07));rock=mix(uRk[0],uRk[1],smoothstep(.2,.7,str))*(.35+1.4*fb(vec2((w.x-w.z)*.55,w.y*.35)))*(.65+.7*smoothstep(.3,.6,fb(vec2(w.x*.9+w.z*.4,w.y*2.2))));
+ {float q=w.x*.7+w.z*.7,q2=w.x-w.z*.8;vec2 qx=vec2((wx.x+wx.z)*.07,wx.y*.12),qy=vec2((wy.x+wy.z)*.07,wy.y*.12),px=vec2((wx.x-wx.z*.8)*.031,wx.y*.045),py=vec2((wy.x-wy.z*.8)*.031,wy.y*.045);float r1=TG(uGrd,vec2(q*.10,w.y*.12),qx,qy).r*2.,r2=TG(uGrd,vec2(q2*.031+.4,w.y*.045),px,py).r*2.,r3=TG(uGrd,vec2(q*.10,w.y*.12)+vec2(.006,.008),qx,qy).r*2.;rock*=mix(1.,pow(r1,1.5)*r2*(1.+(r1-r3)*.8)*1.15,uPh);}}
  c=mix(c,rock,steep);
- vec3 sand=uSa*(.88+.2*b+.1*sin(w.z*9.+b*9.)*nr);{float r1=texture2D(uGrd,tp*.28).g*2.,r2=texture2D(uGrd,tp*.28+se*.6).g*2.,r3=texture2D(uGrd,mat2(.8,.6,-.6,.8)*tp*.07).g*2.;sand*=mix(1.,mix(1.,r1,.85)*mix(1.,r3,.5)*(1.+(r1-r2)*1.3*ls),uPh);}float shore=smoothstep(2.9,2.2,w.y+(b-.45))*(1.-steep);
+ float shore=smoothstep(2.9,2.2,w.y+(b-.45))*(1.-steep),tr=smoothstep(e,-e,s.y);vec3 sand=uSa;if(tr+shore>.002){sand=uSa*(.88+.2*b+.1*sin(w.z*9.+b*9.)*nr);{float r1=TG(uGrd,tp*.28,wx.xz*.28,wy.xz*.28).g*2.,r2=TG(uGrd,tp*.28+se*.6,wx.xz*.28,wy.xz*.28).g*2.,r3=TG(uGrd,mat2(.8,.6,-.6,.8)*tp*.07,wx.xz*.07,wy.xz*.07).g*2.;sand*=mix(1.,mix(1.,r1,.85)*mix(1.,r3,.5)*(1.+(r1-r2)*1.3*ls),uPh);}}
  vec3 wet=mix(vec3(.15,.11,.085),sand*.85,smoothstep(.15,1.1,w.y+(a-.45)*.8));shore*=1.-uDes*.8;c=mix(c,wet,shore);
- float tr=smoothstep(e,-e,s.y);c=mix(c,sand*1.25,tr);float edge=smoothstep(.45,0.,abs(s.y-.1));c*=1.-.4*edge*(1.-tr);
+ c=mix(c,sand*1.25,tr);float edge=smoothstep(.45,0.,abs(s.y-.1));c*=1.-.4*edge*(1.-tr);
  N=normalize(N+vec3(ns(w.xz*3.)-.5,0.,ns(w.xz*3.+40.)-.5)*.22*(1.-smoothstep(-.3,.3,-s.x)));
  float Lg=max(dot(N,uSun),0.),grass=(1.-steep)*(1.-tr)*(1.-shore),low=1.-smoothstep(.15,.5,uSun.y);
  float sun=mix(Lg*1.5,.30*low+Lg*mix(1.25,1.9,low),grass)+(tr*.25+shore*.2)*low;
@@ -265,4 +270,4 @@ let turf=null;function turfAt(x,z){if(!turf){const B=[];for(let i=0;i<3;i++){con
 /* golfers seen from the sun, for their shadows */
 const sunS=new T.Scene(),sunC=new T.OrthographicCamera(-5,5,5,-5,1,60),sunRT=new T.WebGLRenderTarget(1024,1024,{minFilter:T.NearestFilter,magFilter:T.NearestFilter});
 const M_dep=new T.ShaderMaterial({vertexShader:`void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`precision highp float;void main(){vec4 e=fract(gl_FragCoord.z*vec4(1.,255.,65025.,1.));e.xyz-=e.yzz*vec3(1./255.,1./255.,0.);gl_FragColor=vec4(e.xyz,1.);}`,side:T.DoubleSide});
-function sunPass(at){uni.uSon.value=at?1:0;if(!at)return;const s=uni.uSun.value,d=V(s.x,Math.max(s.y,.24),s.z).normalize(),c=V(at.x,at.y+.8,at.z);sunC.position.copy(c).addScaledVector(d,30);sunC.up.set(0,1,0);sunC.lookAt(c);sunC.updateMatrixWorld();sunC.updateProjectionMatrix();uni.uSM.value.multiplyMatrices(sunC.projectionMatrix,sunC.matrixWorldInverse);uni.uSD.value=sunRT.texture;gl.setRenderTarget(sunRT);gl.setClearColor(0xffffff,1);gl.clear();gl.render(sunS,sunC);gl.setRenderTarget(null);gl.setClearColor(0,1)}
+function sunPass(at){if(typeof COV!='undefined'&&COV)return;uni.uSon.value=at?1:0;if(!at)return;const s=uni.uSun.value,d=V(s.x,Math.max(s.y,.24),s.z).normalize(),c=V(at.x,at.y+.8,at.z);sunC.position.copy(c).addScaledVector(d,30);sunC.up.set(0,1,0);sunC.lookAt(c);sunC.updateMatrixWorld();sunC.updateProjectionMatrix();uni.uSM.value.multiplyMatrices(sunC.projectionMatrix,sunC.matrixWorldInverse);uni.uSD.value=sunRT.texture;gl.setRenderTarget(sunRT);gl.setClearColor(0xffffff,1);gl.clear();gl.render(sunS,sunC);gl.setRenderTarget(null);gl.setClearColor(0,1)}

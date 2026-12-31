@@ -52,7 +52,7 @@ class Man{
       C.set(c,n*3);Q.set([j/SIDES*(k=='body'?1.15:.5),t*(k=='body'?.62:.6)+(k[3]=='R'?3.3:0),p==1?L.pat:0,kd],n*4)}});
     const g=this.geo=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(this.pos,3));g.setAttribute('normal',new T.BufferAttribute(this.nor,3));g.setAttribute('col',new T.BufferAttribute(C,3));g.setAttribute('q',new T.BufferAttribute(Q,4));g.setAttribute('uv',new T.BufferAttribute(new Float32Array(nv*2),2));g.setIndex(I);
     const u=this.u=manU();u.uC2.value.set(...hexC(L.c2||L.shirt));u.uFace.value=this.face();
-    const m=new T.ShaderMaterial({uniforms:u,vertexShader:LIB+MV,fragmentShader:LIB+FILM+MF,side:T.DoubleSide});
+    const m=new T.ShaderMaterial({uniforms:u,vertexShader:LIB+MV,fragmentShader:LIBF+FILM+MF,side:T.DoubleSide});
     this.g=new T.Group();this.hd=new T.Group();const hg=this.headGeo();const put=(geo,mm,par)=>{const x=new T.Mesh(geo,mm);x.frustumCulled=false;x.renderOrder=1;par.add(x);return x};
     const a=put(g,m,this.g),b=put(hg,m,this.hd);this.g.add(this.hd);this.g.visible=false;scene.add(this.g);this.mats=[m];this.hg=hg;
     this.sun=[[g,a],[hg,b]].map(([ge,src])=>{const x=new T.Mesh(ge,M_dep);x.frustumCulled=false;x.matrixAutoUpdate=false;x.src=src;sunS.add(x);return x})}

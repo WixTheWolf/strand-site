@@ -6,7 +6,7 @@ CRF=`uniform vec3 uPt;uniform float uGl;varying vec3 w,n;varying vec4 c;void mai
  vec3 R=reflect(v,N),e=R.y>0.?sky(R):vec3(.10,.15,.05)*(uK[9]*.4+uK[10]);vec4 P=pan(R);if(P.a>0.)e=mix(e,unf(P.rgb),P.a);e=mix(e,vec3(.10,.13,.05)*(uK[9]*.35+uK[10]),smoothstep(.02,-.08,R.y));
  float ao=mix(.55,1.,smoothstep(-.6,.5,N.y));vec3 o=b*(uK[9]*L*sm+uK[10]*ao*(.7+.3*N.y)+lit2(w.xz)*1.4)*(1.-.75*me);o+=e*(mix(b*.9+.05,vec3(1.),fz)*me+cc*(.045+.75*fz))*mix(.45,1.,sm);
  o+=uK[9]*sm*(me*pow(max(dot(normalize(uSun-v),N),0.),140.)*3.+cc*pow(max(dot(normalize(uSun-v),N),0.),420.)*5.);o+=b*uGl*step(1.5,c.a);gl_FragColor=film(haze(o,w,.0012));}`;
-const cartM=c=>new T.ShaderMaterial({uniforms:cartU(c),vertexShader:LIB+CRV,fragmentShader:LIB+FILM+CRF,side:T.DoubleSide});
+const cartM=c=>new T.ShaderMaterial({uniforms:cartU(c),vertexShader:LIB+CRV,fragmentShader:LIBF+FILM+CRF,side:T.DoubleSide});
 class Kit{/* gathers parts into one mesh */
   constructor(){this.P=[];this.N=[];this.C=[]}
   add(g,col,a=0,m){g=g.index?g.toNonIndexed():g;if(m)g.applyMatrix4(m);if(!g.attributes.normal)g.computeVertexNormals();const p=g.attributes.position.array,n=g.attributes.normal.array;for(let i=0;i<p.length;i++){this.P.push(p[i]);this.N.push(n[i])}for(let i=0;i<p.length/3;i++)this.C.push(...col,a);g.dispose();return this}

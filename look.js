@@ -1,7 +1,7 @@
 /* The camera: glow, focus, motion blur and grade. Then the real swings, cut in like a broadcast. */
 const FX={on:0,auto:1,ok:!!(gl.capabilities.isWebGL2),d:{f:6,a:0},m:0,had:0};
 {let v=null;try{v=localStorage.getItem('strand-look')}catch(e){}FX.mode=v=='on'||v=='off'?v:'auto'}
-const lookSet=()=>{FX.auto=FX.mode=='auto';FX.on=FX.ok&&FX.mode!='off'?1:0;FX.had=0;const b=$('mFx');if(b){b.textContent='Camera look: '+FX.mode;b.hidden=!FX.ok}};lookSet();
+const lookSet=()=>{FX.auto=FX.mode=='auto';FX.on=FX.ok&&FX.mode!='off'?1:0;FX.had=0;if(typeof qSet=='function')qSet(FX.auto?Q9.l:0);const b=$('mFx');if(b){b.textContent='Camera look: '+FX.mode;b.hidden=!FX.ok}};lookSet();
 if($('mFx'))$('mFx').onclick=()=>{FX.mode={auto:'on',on:'off',off:'auto'}[FX.mode];try{localStorage.setItem('strand-look',FX.mode)}catch(e){}lookSet()};
 const fxS=new T.Scene(),fxC=new T.OrthographicCamera(-1,1,1,-1,0,1),fxQ=new T.Mesh(new T.PlaneGeometry(2,2));fxQ.frustumCulled=false;fxS.add(fxQ);
 const fxV=`varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}`,fxM=(f,un)=>new T.ShaderMaterial({uniforms:un,vertexShader:fxV,fragmentShader:'precision highp float;varying vec2 u;'+f,depthTest:false,depthWrite:false});
@@ -32,7 +32,7 @@ function lens(dt){let f=6,a=0,r=2,m=0;const far=(x,y,z)=>Math.hypot(cam.position
   if(st=='end'&&endAt){f=far(endAt.x,ht(endAt.x,endAt.z)+1,endAt.z);a=1;r=.9}else if(st=='replay'&&swR&&hAt){f=far(hAt.x,hAt.y+1,hAt.z);a=1.1;r=.8}else if(st=='replay'){f=far(pos.x,pos.y,pos.z);a=.55;r=3}
   else if(cl&&!cl.a&&/^(aim|meter|swing|wait|fly)$/.test(st)){f=far(PIN.x,pinY(),PIN.z)*.75;a=.7;r=f*.6+4}else if(st=='fly'){m=.5}else if(st=='intro'){m=.35}else if(st=='race'){m=.42}
   const k=1-Math.exp(-dt*5);FX.d.f+=(f-FX.d.f)*k;FX.d.a+=(a-FX.d.a)*k;F_out.uniforms.f.value.set(FX.d.f,FX.d.a<.02?0:FX.d.a,r);F_out.uniforms.m.value=calm?0:m}
-function lookDraw(dt){if(!FX.on||!rtM){gl.render(scene,cam);return}
+function lookDraw(dt){if(COV)return;if(!FX.on||!rtM){gl.render(scene,cam);return}
   lens(dt);cam.updateMatrixWorld();gl.setRenderTarget(rtM);gl.clear();gl.render(scene,cam);const o=F_out.uniforms;
   vp1.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);if(!FX.had||FX.at&&FX.at.distanceTo(cam.position)>6)vp0.copy(vp1);FX.had=1;(FX.at||(FX.at=V(0,0,0))).copy(cam.position);o.q.value.copy(vp1).invert().premultiply(vp0);vp0.copy(vp1);
   F_bri.uniforms.t.value=rtM.texture;F_bri.uniforms.p.value.set(1/FX.w,1/FX.h);F_bri.uniforms.n.value=uni.uNt.value;fxP(F_bri,rtA);

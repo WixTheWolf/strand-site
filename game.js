@@ -266,12 +266,22 @@ function draw(dt){
   if(splash.visible){const a=splash.geometry.attributes.position;let lv=0;sp.forEach((p,i)=>{p[4]-=9.8*dt;p[0]+=p[3]*dt;p[1]+=p[4]*dt;p[2]+=p[5]*dt;if(p[1]>-1)lv=1;a.setXYZ(i,p[0],p[1],p[2])});a.needsUpdate=true;if(!lv)splash.visible=false}
   gridV(cl&&(gv&&st=='aim'||gridOn&&(cl.a?real&&nearG&&(st=='aim'||st=='meter'||st=='fly'):st=='aim'||st=='meter'||st=='fly')));pole.visible=flag.visible=!cl||!!cl.a||st=='title'||st=='intro'||st=='end';if(st=='end'&&mode!='contest')flag.visible=false;if(sign)sign.visible=!!hole.sign&&st!='title';glow.position.copy(cam.position).addScaledVector(uni.uSun.value,3000);menDraw(dt);lookDraw(dt);
   if(!$('pin').hidden){pv.set(PIN.x,pinY()+(pole.visible?3.3:mode=='fun'&&FUN&&FUN.t=='hunt'?2.5:.22),PIN.z).project(cam);const e=$('pin'),on=pv.z<1;e.style.opacity=on?1:0;e.style.transform=`translate(${clamp((pv.x*.5+.5)*innerWidth,84,innerWidth-84)}px,${clamp((-pv.y*.5+.5)*innerHeight-6,86,innerHeight-120)}px) translate(-50%,-100%)`}}
-let last=0,slowN=0,fr=0,dead=0;
-function loop(t){if(dead)return;requestAnimationFrame(loop);const raw=(t-last)/1000;last=t;try{draw(clamp(raw,.001,.05))}catch(e){dead=1;fail('Drawing stopped.',e);return}
-  if(st!='load'&&++fr>40&&raw<.3){slowN=raw>.027?slowN+1:Math.max(0,slowN-1);if(slowN>35&&FX.on&&FX.auto){if(FX.ao!==0)FX.ao=0;else FX.on=0;slowN=0;fr=0}else if(slowN>35&&PR>.8){PR=Math.max(.8,PR*.82);slowN=0;size()}}}
+let last=0,fr=0,dead=0;
+/* ---------- Keeping it smooth ----------
+   Nothing is drawn that nobody can see: under a film, a dark loading card or a full page the course waits.
+   And the picture eases off before he feels it, one small step at a time, and remembers what this phone can do. */
+let COV=0,cvN=0;const QL=[[1,1,9],[0,1,9],[0,1,1.5],[0,1,1.25],[0,0,1.25],[0,0,1]],PR0=PR;
+const covNow=()=>{const F=$('film');if(st=='load'&&!$('slate').hidden&&$('slate').classList.contains('dark'))return 1;if(!$('slate').hidden&&!F.hidden&&!F.classList.contains('out')&&(F.classList.contains('fly')?$('ff').currentTime>.1:$('fv').currentTime>.1))return 1;for(const e of document.querySelectorAll('.sheet:not([hidden])')){if(e.op9==null){const c=getComputedStyle(e).backgroundColor.match(/[\d.]+/g);e.op9=c&&(c.length<4||+c[3]>.96)?1:0}if(e.op9&&e.offsetWidth>=innerWidth-2&&e.offsetHeight>=innerHeight-2)return 1}return 0};
+const Q9={l:0,n:0,cap:0,was:[],b:new Float32Array(90)};{const q=memJ('strand-q');if(q&&q.l>0)Q9.l=clamp(q.d==new Date().toDateString()?q.l:q.l-1,0,QL.length-1)}
+function qSet(l,keep){Q9.l=clamp(l,0,QL.length-1);const[ao,look,pr]=QL[Q9.l];if(FX.auto){FX.ao=ao?undefined:0;FX.on=FX.ok&&look?1:0}const p=Math.min(PR0,pr);if(p!=PR){PR=p;size()}Q9.n=0;if(keep)mem('strand-q',JSON.stringify({l:Q9.l,d:new Date().toDateString()}))}
+function qTick(raw){if(st=='load'||COV||raw>.25||document.hidden){Q9.n=0;return}if(++fr<50)return;/* the usual frame, not the average: one hiccup is not a slow phone */Q9.b[Q9.n]=raw;if(++Q9.n<90)return;Q9.n=0;const m=Q9.m=Q9.b.slice().sort()[56],lim=Q9.cap?.040:.0212;if(m<lim){Q9.was.length=0;return}
+  /* a phone saving its battery draws exactly thirty a second whatever we do: give the picture back and leave it alone */Q9.was.push([Q9.l,m]);const w=Q9.was;if(!Q9.cap&&w.length>2&&w.slice(-3).every(q=>q[1]>.0318&&q[1]<.0350)){Q9.cap=1;const b=w[w.length-3][0];w.length=0;return qSet(b,1)}
+  if(Q9.l<QL.length-1)qSet(Q9.l+1,1)}
+function loop(t){if(dead)return;requestAnimationFrame(loop);const raw=(t-last)/1000;/* the title drifts along nicely at half the work */if(st=='title'&&raw<.026&&raw>0)return;last=t;if(++cvN%6==0||COV)COV=covNow();try{draw(clamp(raw,.001,.1))}catch(e){dead=1;fail('Drawing stopped.',e);return}
+  if(st!='title')qTick(raw)}
 (async()=>{try{
   const img=$('logo');await Promise.race([img.decode?img.decode().catch(()=>{}):0,new Promise(r=>setTimeout(r,6000))]);
-  rig(img.naturalWidth?img:null);size();await Promise.race([pics(),new Promise(r=>setTimeout(r,9000))]);const W8=memJ('strand-sow'),o8=W8&&W8.d&&W8.day!=new Date().toDateString()&&!location.search;if(o8)for(const t9=performance.now();!window.soOpen&&performance.now()-t9<15e3;)await tick();const h8=o8&&HOLES[W8.h]?W8.h:8;await buildHole(h8,t=>{$('go').textContent=t;return tick()});cur=h8;while(!window.FUNOK)await tick();newWindSafe();home();if(o8&&window.soOpen)soOpen(W8);draw(.016);$('go').onclick=go;
+  rig(img.naturalWidth?img:null);size();if(Q9.l)qSet(Q9.l);await Promise.race([pics(),new Promise(r=>setTimeout(r,9000))]);const W8=memJ('strand-sow'),o8=W8&&W8.d&&W8.day!=new Date().toDateString()&&!location.search;if(o8)for(const t9=performance.now();!window.soOpen&&performance.now()-t9<15e3;)await tick();const h8=o8&&HOLES[W8.h]?W8.h:8;await buildHole(h8,t=>{$('go').textContent=t;return tick()});cur=h8;while(!window.FUNOK)await tick();newWindSafe();home();if(o8&&window.soOpen)soOpen(W8);draw(.016);$('go').onclick=go;
   if(!window.__hold)requestAnimationFrame(loop)}catch(e){fail('Setup stopped partway.',e)}})();
 function newWindSafe(){flag.rotation.y=.4}
 window.LL={draw,get s(){return{st,mode,cur,shots,ballN,lie,club:cl&&cl.n,d:+pinDist().toFixed(1),card:RD&&RD.players.map(p=>p.card)}},hit:(c,a=0)=>{carry=c;aim=a;preview()},swing,setClub:i=>{setClub(i);aimCam()},info:()=>({pin:PIN,pos,bag,ci,target,max:cl.max}),look:(p,t)=>{st='x';cp.set(...p);ct.set(...t)}};
