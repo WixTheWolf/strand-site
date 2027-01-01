@@ -147,11 +147,11 @@ async function buildHole(i,say=()=>{}){
 const RAMP=`varying float q;vec3 ramp(float s){return mix(mix(vec3(.21,.85,.96),vec3(.92,.99,1.),smoothstep(.006,.02,s)),vec3(1.,.33,.21),smoothstep(.02,.04,s));}`;
 const M_grid=mat(`attribute float sl;varying float q;void main(){q=sl;vec3 w=position;${STD}}`,RAMP+`void main(){gl_FragColor=vec4(ramp(q),.42);}`,{transparent:true,depthWrite:false});
 const M_bead=mat(`uniform float uFlagH;attribute vec3 dv;attribute float sl;varying float q;void main(){q=sl;vec4 p=viewMatrix*vec4(position+dv*fract(uT*sl*22.),1.);gl_PointSize=clamp(.09*projectionMatrix[1][1]*uFlagH/-p.z,2.5,9.);gl_Position=projectionMatrix*p;}`,RAMP+`void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(ramp(q),.95);}`,{transparent:true,depthWrite:false});
-let gridM=[];const gridV=v=>{for(const m of gridM)m.visible=!!v};
+let gridM=[],GRB=null;/* GRB: one green out of many */const gridV=v=>{for(const m of gridM)m.visible=!!v};
 function slopeGrid(){
   const P=[],S=[],B=[],D=[],E=[];
-  const ga=hole.gr?Math.ceil(hole.gr[0]*1.15)+2:18,gc=hole.gr?Math.ceil(hole.gr[1]*1.15)+2:16;for(let j=-gc;j<=gc;j++)for(let i=-ga;i<=ga;i++){const x=GX+i,z=GZ+j;if(greenD(x,z)>.2)continue;const y=ht(x,z);
-    for(const[a,b]of[[1,0],[0,1]]){if(greenD(x+a,z+b)>.2)continue;const y2=ht(x+a,z+b),s=Math.abs(y2-y),up=y2>y;P.push(x,y+.02,z,x+a,y2+.02,z+b);S.push(s,s);
+  const ga=hole.gr?Math.ceil(hole.gr[0]*1.15)+2:18,gc=hole.gr?Math.ceil(hole.gr[1]*1.15)+2:16;const gq=GRB&&hole.putt?GRB:[GX,GZ,ga,gc];for(let j=-gq[3];j<=gq[3];j++)for(let i=-gq[2];i<=gq[2];i++){const x=gq[0]+i,z=gq[1]+j;if(greenD(x,z)>.2)continue;const y=ht(x,z);
+    for(const[a,b]of[[1,0],[0,1]]){if(greenD(x+a,z+b)>.2)continue;const y2=ht(x+a,z+b),s=Math.abs(y2-y)*(GRB&&hole.putt?.55:1),up=y2>y;P.push(x,y+.02,z,x+a,y2+.02,z+b);S.push(s,s);
       if(up){B.push(x+a,y2+.035,z+b);D.push(-a,y-y2,-b)}else{B.push(x,y+.035,z);D.push(a,y2-y,b)}E.push(s)}}
   const f=(o)=>{const g=new T.BufferGeometry();for(const k in o)g.setAttribute(k,new T.Float32BufferAttribute(o[k],k=='sl'?1:3));return g};
   gridM=[new T.LineSegments(f({position:P,sl:S}),M_grid),new T.Points(f({position:B,dv:D,sl:E}),M_bead)];

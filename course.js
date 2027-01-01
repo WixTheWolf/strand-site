@@ -36,7 +36,7 @@ const PIN={x:0,z:0},TEE={x:0,z:0};let GX=0,GZ=0;
 const bil=(A,x,z)=>{const u=clamp((x-X0)/CX,0,NX-.001),v=clamp((z-Z0)/CZ,0,NZ-.001),i=u|0,j=v|0,a=u-i,b=v-j,k=j*(NX+1)+i,q=k+NX+1;return(A[k]*(1-a)+A[k+1]*a)*(1-b)+(A[q]*(1-a)+A[q+1]*a)*b};
 const ht=(x,z)=>bil(H,x,z),coast=(x,z)=>bil(DG,x,z),latAt=(x,z)=>bil(LAT,x,z);
 const grad=(x,z)=>[ht(x+.5,z)-ht(x-.5,z),ht(x,z+.5)-ht(x,z-.5)];
-const greenD=(x,z)=>hole.gr?ell(x,z,GX,GZ,hole.gr[0],hole.gr[1],.07):ell(x,z,GX,GZ,14,12.5,.09);
+const greenD=(x,z)=>hole.gd?hole.gd(x,z):hole.gr?ell(x,z,GX,GZ,hole.gr[0],hole.gr[1],.07):ell(x,z,GX,GZ,14,12.5,.09);
 const trapD=(x,z)=>{let d=99;for(const b of traps)d=Math.min(d,ell(x,z,...b,.13));return hole.gs&&d<4?d+rag(x,z):d};/* blown out by the wind, not cut with a spade */const rag=(x,z)=>(fbm(x*.42+3,z*.42)-.47)*2.6;
 const teeD=(x,z)=>{const a=Math.abs(x-TEE.x)-4.5,b=Math.abs(z-TEE.z-1)-6.5;return Math.hypot(Math.max(a,0),Math.max(b,0))+Math.min(Math.max(a,b),0)-1};
 /* nearest point on the playing line: signed offset (left negative), distance along, distance past either end */
@@ -46,7 +46,7 @@ function near(x,z){let b=1e9,lat=0,al=0,ov=0,s=0;const n=PATH.length-1;
   return[lat,al,ov]}
 const at=(al,lat=0)=>{let i=0;while(i<PATH.length-2&&PATH[i+1][2]<al)i++;const p=PATH[i],q=PATH[i+1],l=q[2]-p[2],t=(al-p[2])/l,dx=(q[0]-p[0])/l,dz=(q[1]-p[1])/l;return[p[0]+dx*t*l-dz*lat,p[1]+dz*t*l+dx*lat]};
 const fairW=al=>(hole.fw||(hole.wide?25:14.5))+3*Math.sin(al*.03+hole.pts[0][0]);
-const mowD=(x,z)=>{let d=Math.min(hole.own?ell(x,z,4,-71,23,22,.08):hole.bowl?ell(x,z,GX,GZ,25,25,.04):hole.gr?ell(x,z,GX+2,GZ+4,hole.gr[0]+11,hole.gr[1]+11,.07):ell(x,z,GX+2,GZ+4,23,21,.08),teeD(x,z));if(hole.ma)for(const m of hole.ma)d=Math.min(d,ell(x,z,...m,.06));
+const mowD=(x,z)=>{let d=Math.min(hole.gm?hole.gm(x,z):hole.own?ell(x,z,4,-71,23,22,.08):hole.bowl?ell(x,z,GX,GZ,25,25,.04):hole.gr?ell(x,z,GX+2,GZ+4,hole.gr[0]+11,hole.gr[1]+11,.07):ell(x,z,GX+2,GZ+4,23,21,.08),teeD(x,z));if(hole.ma)for(const m of hole.ma)d=Math.min(d,ell(x,z,...m,.06));
   if(hole.par>3){const[l,a,o]=near(x,z);if(!o)d=Math.min(d,Math.max(Math.abs(l)-fairW(a)-(fbm(x*.04,z*.04)-.47)*7,(58-a)*.7))}if(hole.ms)for(const m of hole.ms)d=Math.max(d,Math.min(-ell(x,z,...m,.10),greenD(x,z)-6,teeD(x,z)-4));return d};
 
 /* Hole 8 is the original contest hole. Its shape must not change: posted distances depend on it. */
@@ -68,14 +68,14 @@ function raw(x,z,lat,al,ov){const o=hole,n=fbm(x*.03+o.par,z*.03),e=(fbm(x*.05+2
   top+=(n-.45)*o.roll*(.45+.75*fw)*(o.gr?ss(6,40,g+3)*.6+.4:1);const inl=(o.seaL&&lat<0)||(o.seaR&&lat>0)?0:1;
   top+=o.dune*(ss(o.fw?o.fw+6:26,o.fw?o.fw+66:85,al2)*inl+ss(20,70,ov)*(o.seaL||o.seaR?0:.6))*(.35+1.3*fbm(x*.022+5,z*.022));
   const gy=o.gy?o.el[2]+o.gy(x-GX,z-GZ):o.el[2]+(z-GZ)*-.025+(x-GX)*.015*(o.par==4?-1:1)+Math.sin((x-GX)*.24)*.075+Math.cos((z-GZ)*.3+1)*.06;
-  if(o.bowl){const q=Math.min(26,Math.hypot(x-GX,z-GZ));top=mix(o.el[2]+.0085*q*q,top,ss(9,24,g))}else top=mix(gy,top,ss(.5,o.gb9||17,g));top=mix(o.el[0],top,ss(0,13,tD));top-=(o.cart&&Math.hypot(x-traps[3][0],z-traps[3][1])<16?3.3:1.4)*ss(.3,o.cart?-3.4:-2.6,tr);
+  if(o.bowl){const q=Math.min(26,Math.hypot(x-GX,z-GZ));top=mix(o.el[2]+.0085*q*q,top,ss(9,24,g))}else top=mix(gy,top,ss(.5,o.gb9||17,o.gm?o.gm(x,z):g));top=mix(o.el[0],top,ss(0,13,tD));top-=(o.cart&&Math.hypot(x-traps[3][0],z-traps[3][1])<16?3.3:1.4)*ss(.3,o.cart?-3.4:-2.6,tr);
   const rk=(fbm(x*.16,z*.16)-.47)*6*ss(9,3,d);let h=mix(-7,top,ss(-1,7+3*n,d+rk*.45));
   if(o.beach){const m=ss(.36,.5,noise(x*.013+4,z*.013)+(o.par==3?.2:.08));h=Math.max(h,mix(-7,clamp(1.2+(d+2)*.16,-7,2.2),m))}
   return[stack(h,x,z,rocks),d]}
 
 function layHole(i){
   hole=HOLES[i];const rnd=seeded(101+i*37);[X0,Z0,W,L]=hole.box;
-  if(hole.own)NX=NZ=384;else{const c=Math.max(.82,Math.sqrt(W*L/138000));NX=Math.round(W/c);NZ=Math.round(L/c)}CX=W/NX;CZ=L/NZ;
+  if(hole.own)NX=NZ=384;else{const c=hole.nx||Math.max(.82,Math.sqrt(W*L/138000));NX=Math.round(W/c);NZ=Math.round(L/c)}CX=W/NX;CZ=L/NZ;
   const c=new Array(0),p=hole.pts,n=p.length;/* smooth the line */
   for(let k=0;k<n-1;k++)for(let s=0;s<(n>2?8:1);s++){const t=s/8,a=p[Math.max(0,k-1)],b=p[k],d=p[k+1],e=p[Math.min(n-1,k+2)],f=q=>.5*(2*b[q]+(d[q]-a[q])*t+(2*a[q]-5*b[q]+4*d[q]-e[q])*t*t+(3*b[q]-a[q]-3*d[q]+e[q])*t*t*t);c.push([f(0),f(1)])}
   c.push([...p[n-1]]);let l=0;c.forEach((q,k)=>{if(k)l+=Math.hypot(q[0]-c[k-1][0],q[1]-c[k-1][1]);q[2]=l});PATH=c;PLEN=l;
@@ -103,7 +103,7 @@ const DT=1/240,G=9.81,R=.03,wind={x:0,z:0};
 const SURF={green:[.34,.62,.085],mown:[.36,.6,.16],rough:[.22,.45,.42],sand:[.04,.18,1.2],beach:[.06,.25,.9],rock:[.55,.7,.5]};
 /* real: faster greens, firmer cup. Off in the contest, whose posted distances depend on the original physics. */
 /* AIR: thin hot air carries further. Always 1 in the contest */
-let AIR=1;/* a raised target, as in the cooler challenge */let TYO=0;let real=true;const setReal=v=>{real=v;SURF.green[2]=v?.072:.085};
+/* how wide the hole is. Three Jack City needs a bigger one */let CUPR=.13;let AIR=1;/* a raised target, as in the cooler challenge */let TYO=0;let real=true;const setReal=v=>{real=v;SURF.green[2]=v?.072:.085};
 const pinY=()=>ht(PIN.x,PIN.z);
 const mk=(p,v,spin)=>({x:p.x,y:p.y,z:p.z,vx:v.x,vy:v.y,vz:v.z,spin,air:true,done:'',t:0,hit:0,ev:''});
 /* dry canyons: nobody plays out of one. Down there is a penalty, the same as the river */
@@ -132,8 +132,8 @@ function step(b,w=wind){
   }else{
     const[gx,gz]=grad(b.x,b.z),mu=SURF[surf(b.x,b.z)][2]*G;let s;
     b.vx-=G*gx*DT;b.vz-=G*gz*DT;s=Math.hypot(b.vx,b.vz);const n=Math.max(0,s-mu*DT);if(s>0){b.vx*=n/s;b.vz*=n/s}
-    if(b.lip&&dp>.2)b.lip=0;
-    if(dp<.13&&!b.lip){const off=s>.01?clamp((dx*b.vz-dz*b.vx)/s/.13,-1,1):0;
+    if(b.lip&&dp>CUPR+.07)b.lip=0;
+    if(dp<CUPR&&!b.lip){const off=s>.01?clamp((dx*b.vz-dz*b.vx)/s/CUPR,-1,1):0;
       if(s<(real?1.9*Math.sqrt(1-.6*off*off):2.7)){b.done='in';b.x=PIN.x;b.z=PIN.z;return b}
       if(real){const c=Math.cos(off*.7),q=Math.sin(off*.7),vx=b.vx;b.vx=(vx*c-b.vz*q)*.75;b.vz=(vx*q+b.vz*c)*.75;b.lip=1;b.ev='wood'}}
     if(n<.02&&Math.hypot(gx,gz)*G<=mu*1.02){b.done='rest';return b}

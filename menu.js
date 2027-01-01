@@ -1,7 +1,7 @@
 /* The front door: one big game, the leaderboard, main games, side games, and three small buttons. Every old button still exists, it just moved to a page. */
 /* ---------- Every board there is, main games first ---------- */
 const LBG={fm:['The Foursome','Most money won in one match','t4'],gs:['Gamble Sands, all 18','Low round','tGS'],gf:['Gamble Sands, front nine','Low round','tGS'],gb:['Gamble Sands, back nine','Low round','tGS'],nine:['Nine holes','Low round','go'],
- pc:[],ko:[],rs:[],wd:[],ld:[],ctp:['Closest to the pin','Best of three balls','tC'],ck:[],co:[],dp:[],r5:[],r3:[],r8:[],sl:[],sf:[],st:[]};
+ pc:[],tj:[],ko:[],rs:[],wd:[],ld:[],ctp:['Closest to the pin','Best of three balls','tC'],ck:[],co:[],dp:[],r5:[],r3:[],r8:[],sl:[],sf:[],st:[]};
 const LBH={fm:'Main games',pc:'On the course',r5:'Cart races',sl:'Swing your phone'},lbNm=k=>k=='road'?'Road to the 10th':(LBG[k][0]||FK[k][0]);
 const lbLow=k=>/^(gs|gf|gb|nine|ctp)$/.test(k)||lowK(k),lbPar={gs:()=>PARS.slice(GS0).reduce((a,c)=>a+c,0),gf:()=>PARS.slice(GS0,GS0+9).reduce((a,c)=>a+c,0),gb:()=>PARS.slice(GS0+9).reduce((a,c)=>a+c,0),nine:()=>PAR};
 const lbSh=(k,v)=>k=='fm'?'$'+v.toLocaleString('en-US'):k in lbPar?`${v} (${rel(v-lbPar[k]())})`:k=='ctp'?fmt(v):k=='road'?v+(v==1?' point':' points'):fshow(k,v);
@@ -49,7 +49,6 @@ main:()=>['Main games','The real thing. Pick one and settle something.',[
  ['tGS','Gamble Sands','The real course. Front, back or all 18.',mnL('gs'),'gs'],
  ['tS','Strand Cup','Two teams, three days, 60 points.','','cup'],
  ['tGr','Grudge Season','Eight matches. Everybody remembers everything.',mnS('tGr'),'grudge'],
- ['tDr','The Draft','Two captains, the same money. Buy your team.',mnS('tDr'),'draft'],
  ['go',/\d/.test($('go').textContent)||!$('tN').hidden?$('go').textContent:'Nine holes','The Strand nine, one to four players.',mnL('nine'),'nine'],...(!$('tN').hidden?[['tN','Start a new nine','This one goes in the trash.']]:[])]
  ,['More golf',[...(ONL?[['tCo','Swing trainer','Lowell watches your real swing and gives you one thing to fix.','He has already seen 14 of you']]:[]),['tSw','Swing for real','Your phone is the club. Works in most games.'],['tP','Practice a hole','Pick any hole and just hit balls.']]]],
 club:()=>['Clubhouse','Bragging, blame and everybody\u2019s picture.',[
@@ -66,7 +65,7 @@ function mnOpen(v){mnBk='';mnUI(v);open('mn');$('mn').scrollTop=0;if(v!='set')br
 function mnGo(id){const e=$(id);if(id=='mRl'||id=='n9O'||id=='tvO'){snd();e.onclick();const y=$('mn').scrollTop;mnUI(mnV);$('mn').scrollTop=y;return}show('mn',false);mnBk=mnV;e.onclick?e.onclick():e.click();mnW()}
 let mnT=0;function mnW(){clearInterval(mnT);const t=performance.now();mnT=setInterval(()=>{if(!mnBk||st!='title'){mnBk='';return clearInterval(mnT)}if(performance.now()-t<250||$('title').hidden||document.querySelector('.sheet:not([hidden])')||[...$('title').parentNode.children].some(e=>/^(slate|film|show)$/.test(e.id)&&!e.hidden))return;clearInterval(mnT);const v=mnBk;mnBk='';if(v=='board')lbOpen(1);else mnOpen(v)},70)}
 /* ---------- Side games: grouped, with the man to beat on every one ---------- */
-const SDG=[['On the course',['pc','ko','rs','wd','ld','ctp','ck','co','dp']],['Cart races',['r5','r3','r8']],['Swing your phone',['sl','sf','st']]];
+const SDG=[['On the course',['tj','pc','ko','rs','wd','ld','ctp','ck','co','dp']],['Cart races',['r5','r3','r8']],['Swing your phone',['sl','sf','st']]];
 const sdM=sideUI;sideUI=function(){sdM();const H=$('side').querySelector('h2');H.textContent='Side games';H.nextElementSibling.textContent='Pick your guy. The name in gold is who you have to beat.';const L=$('sideL'),B={};for(const e of[...L.children])if(e.dataset.f)B[e.dataset.f]=e;const c=ggE('button','q');c.dataset.f='ctp';c.append(ggE('b','','Closest to the pin'),ggE('em',''),ggE('span','','Three balls on hole 8. Only the closest one counts.'));c.onclick=()=>{show('side',false);$('tC').onclick()};B.ctp=c;const O=[];
  for(const[t,K]of SDG){const k9=K.filter(k=>B[k]);if(!k9.length)continue;O.push(ggE('h3','',t));for(const k of k9){const e=B[k],l=lbRows(k),q=e.querySelector('em'),me=l.find(r=>r.id==lbMe()),my=k=='ctp'?(me?me.v:null):FB[k]||(me?me.v:null);if(q){const d=ggE('div','ld');if(l.length)d.append(lbFc(nameP(l[0].id)),`${sn(nameP(l[0].id))} ${lbSh(k,l[0].v)}`);else if(ONL&&BRD)d.append('Nobody yet');q.replaceWith(d)}if(my)e.append(ggE('span','y',`You: ${lbSh(k,my)}${me?', '+lbOrd(me.p):''}`));O.push(e)}}L.replaceChildren(...O)};
 /* ---------- The leaderboard ---------- */
