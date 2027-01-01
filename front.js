@@ -88,9 +88,11 @@ dyBt=function(){const b=$('tD');if(!b)return;const l=ggE('div','l'),me=dyMe(),I=
   else{const o=I.map(r=>sn(dyNm(r[0])));l.append(ggE('small','',L&&L.shots&&!L.fin?`You are lying ${L.shots}`:o.length?`${o.length>3?o.length+' guys':dyAnd(o)} ${o.length==1?'is':'are'} in. You are not.`:(dyLast()?`${sn(dyNm(dyLast()[0]))} was last yesterday. `:'')+'Nobody has played it yet.'));K.push(ggE('div','go',L&&L.shots&&!L.fin?'Finish':'Play'))}}
  b.replaceChildren(...K)};
 /* tapped the Monday alert */
-function ttGo(g){if(g!='road')return;const t=setInterval(()=>{if(!window.ALL9)return;if(st!='title'||$('title').hidden||!BRD&&!brdBad){if(st!='load'&&st!='title'){clearInterval(t);pop7('The new weekly hole is up','s',3600)}return}clearInterval(t);roadOpen()},150)}
+function ttGo(g){if(g!='road'&&g!='box')return;const t=setInterval(()=>{if(!window.ALL9)return;if(st!='title'||$('title').hidden||!BRD&&!brdBad){if(st!='load'&&st!='title'){clearInterval(t);if(g=='road')pop7('The new weekly hole is up','s',3600)}return}clearInterval(t);g=='box'?bxOpen():roadOpen()},150)}
 if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.go)ttGo(e.data.go)});
-{const m=/[?&]go=road\b/.test(location.search);if(m){try{history.replaceState(null,'',location.pathname)}catch(e){}ttGo('road')}}
+{const m=/[?&]go=(road|box)\b/.exec(location.search);if(m){try{history.replaceState(null,'',location.pathname)}catch(e){}ttGo(m[1])}}
+/* Lowell's lesson tee is its own page, so the camera gets the whole phone */
+{const b=document.createElement('button');b.id='tCo';b.type='button';b.hidden=true;b.textContent='Swing trainer';b.onclick=()=>{snd();location.href='coach.html'};document.body.append(b)}
 const hmTT=home;home=function(...a){TT.fl=0;const r=hmTT(...a);show('lbT',true);show('alS',false);alUI();TT.at=0;return r};
 /* could not reach the scoreboard: keep asking, he should not have to */setInterval(()=>{if(ONL&&brdBad&&st=='title'&&!document.hidden)brdGet(1)},9000);
 if(st=='title'&&!$('title').hidden){show('lbT',true);dyBt();lbBt()}

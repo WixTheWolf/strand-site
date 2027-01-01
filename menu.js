@@ -51,7 +51,7 @@ main:()=>['Main games','The real thing. Pick one and settle something.',[
  ['tGr','Grudge Season','Eight matches. Everybody remembers everything.',mnS('tGr'),'grudge'],
  ['tDr','The Draft','Two captains, the same money. Buy your team.',mnS('tDr'),'draft'],
  ['go',/\d/.test($('go').textContent)||!$('tN').hidden?$('go').textContent:'Nine holes','The Strand nine, one to four players.',mnL('nine'),'nine'],...(!$('tN').hidden?[['tN','Start a new nine','This one goes in the trash.']]:[])]
- ,['More golf',[['tSw','Swing for real','Your phone is the club. Works in most games.'],['tP','Practice a hole','Pick any hole and just hit balls.']]]],
+ ,['More golf',[...(ONL?[['tCo','Swing trainer','Lowell watches your real swing and gives you one thing to fix.','He has already seen 14 of you']]:[]),['tSw','Swing for real','Your phone is the club. Works in most games.'],['tP','Practice a hole','Pick any hole and just hit balls.']]]],
 club:()=>['Clubhouse','Bragging, blame and everybody\u2019s picture.',[
  ['n9I','The intro','How it got out of hand, in one minute'],
  ['n9P','Nine Years, the film','The whole story, 2018 to 2026'],
