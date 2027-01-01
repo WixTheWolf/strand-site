@@ -82,7 +82,7 @@ function bite7(){const F=FLY7;F.done=2;const er=Math.abs(F.lt-F.tap.t),g=F.auto|
   if(k=='bite'){const q=g>1?.10:.45;b.vx*=q;b.vz*=q;b.vy*=g>1?.45:.75;b.back=0;b.spin=0;if(g>1&&!F.S?.bite){b.vx-=F.dx*.9;b.vz-=F.dz*.9}pop7(g>1?'Perfect bite':'Bite','s'+(g>1?' f':''),1000)}
   else{const q=g>1?1.62:1.3;b.vx*=q;b.vz*=q;b.vy*=.8;b.back=0;F.rn=g;pop7(g>1?'Go, go, go':'Run','s'+(g>1?' f':''),1000)}buzz7(g>1?[15,25,30]:15);thump(b.x,b.z,.7)}
 function fly7(ps,h0,db){const F=FLY7;if(F.air&&b.air&&!b.hit&&db>0){const d=clamp(F.want-F.got,-2.4*db,2.4*db);F.got+=d;b.vx-=F.dz*d*F.dv;b.vz+=F.dx*d*F.dv}
-  if(F.hot&&cl.a&&!calm&&b.air){const z9=clamp(Math.hypot(b.x-cam.position.x,b.z-cam.position.z)/16,.7,9);for(let i=0;i<8;i++){const u=Math.random();pt9(mix(ps.x,b.x,u),mix(ps.y,b.y,u),mix(ps.z,b.z,u),b.vx*.12+rr9(-.7,.7),b.vy*.12+rr9(-.2,1.3),b.vz*.12+rr9(-.7,.7),i%3?[1,.30,.03]:[1,.70,.18],.95,rr9(.16,.42)*z9,rr9(.22,.55),4)}pt9(b.x,b.y,b.z,b.vx*.7,b.vy*.7,b.vz*.7,[1,.45,.08],1,.62*z9,.09,4)}
+  if(F.hot&&cl.a&&!calm&&b.air&&land<1){ember();const z9=clamp(Math.hypot(b.x-cam.position.x,b.z-cam.position.z)/16,.7,6);if(Math.random()<.7)pt9(ps.x,ps.y,ps.z,b.vx*.25+rr9(-1.6,1.6),b.vy*.25+rr9(-1,1.6),b.vz*.25+rr9(-1.6,1.6),[1,.50,.12],.9,rr9(.03,.06)*z9,rr9(.25,.6),4)}
   if(b.hit>h0&&!F.done){F.done=1;F.lt=b.t;const S=F.S||{};if(fp7&&!fp7.mv&&!F.tap)F.tap={k:'bite',t:fp7.t};
     if(S.gord){const v=Math.max(6,Math.hypot(b.vx,b.vz)),d=pinDist(),t=d<v*4||hole.par==3?PIN:target,l=Math.hypot(t.x-b.x,t.z-b.z)||1,q=Math.min(v,Math.sqrt(l)*2.1);b.vx=(t.x-b.x)/l*q;b.vz=(t.z-b.z)/l*q;b.vy=Math.max(b.vy,2.5);b.side=0;pop7('What would Gord do','s f')}
     if(S.run){F.rn=2;b.vx*=S.run;b.vz*=S.run;b.vy*=.4}if(S.bite||F.auto){F.auto=1;F.tap={k:'bite',t:b.t}}if(F.tap)bite7()}

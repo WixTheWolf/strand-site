@@ -4,7 +4,7 @@
 let cineF=0,CIN=null,thG=null,thS=0;window.cineDuck=0;
 /* 0 play. 1 a film with its own sound. 2 pictures only, so the song plays. 3 the closing film. 4 a real clip over the course. 5 his real swing */
 window.cineS=()=>{const s=thNow();return s};
-function thNow(){if(vis('show')||$('sho')&&vis('sho'))return 1;if(vis('mont'))return 3;if($('tv').classList.contains('on'))return tv.muted?2:4;if($('cut').classList.contains('on')&&!cutv.muted)return 5;
+function thNow(){if(window.KLZ)return 1;if(vis('show')||$('sho')&&vis('sho'))return 1;if(vis('mont'))return 3;if($('tv').classList.contains('on'))return tv.muted?2:4;if($('cut').classList.contains('on')&&!cutv.muted)return 5;
   if(!/^(load|intro)$/.test(st)){cineF=0;return 0}const F=$('film'),v=$('fv');if(cineF)return !F.hidden&&!F.classList.contains('out')&&!F.classList.contains('fly')&&!!v.getAttribute('src')&&!v.muted&&!v.ended&&!v.error?1:2;return st=='intro'&&mus&&mode!='contest'?2:0}
 function theater(){if(!ac||!window.OUT9)return;if(!thG){thG=ac.createGain();OUT9.disconnect();OUT9.connect(thG).connect(ac.destination)}const s=thNow();if(s==thS)return;const was=thS;thS=s;const t=ac.currentTime,hush9=s==1||s==4||s==2&&(cineF||$('tv').classList.contains('on'));thOn=hush9||s==3?1:0;if(hush9)tkStop();
   thG.gain.setTargetAtTime(s?0:1,t,s?.03:.22);if(tkG)tkG.gain.setTargetAtTime(hush9?0:1,t,hush9?.03:.1);

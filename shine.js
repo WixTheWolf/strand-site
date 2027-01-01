@@ -1,8 +1,9 @@
 /* Shine: the shot tracer, the arc you aim with, turf and sand and water that fly, and a shot for every pin in the contest */
 /* ---------- Ribbons of light ---------- */
 const RBV=`uniform float uDash,uFlagH,uA,uAsp,uWp;attribute vec3 nx;attribute vec2 s;varying vec2 q;void main(){vec4 a=projectionMatrix*viewMatrix*vec4(position,1.),b=projectionMatrix*viewMatrix*vec4(nx,1.);vec2 d=(b.xy/max(b.w,.05)-a.xy/max(a.w,.05))*vec2(uAsp,1.);float l=length(d);d=l>1e-6?d/l:vec2(1.,0.);q=vec2(s.x,s.y);float w=uWp*clamp(14./max(a.w,1.),mix(.8,.95,uDash),1.7);a.xy+=vec2(-d.y/uAsp,d.x)*s.x*w/uFlagH*a.w;gl_Position=a;}`,
-RBF=`uniform vec3 uCo;uniform float uA,uN,uDash;varying vec2 q;void main(){float x=abs(q.x),u=q.y/max(uN,1.),c=smoothstep(.26,.10,x),h=pow(1.-x,3.)*.42,a=uA;
- if(uDash>.5){float f=fract(q.y*.085-uT*1.1);a*=smoothstep(.0,.10,f)*smoothstep(.80,.62,f)*smoothstep(0.,.05,u)*mix(.55,1.,u);}else a*=mix(.32,1.,smoothstep(.0,1.,u));
+RBF=`uniform vec3 uCo;uniform float uA,uN,uDash;varying vec2 q;void main(){float x=abs(q.x),u=q.y/max(uN-1.,1.),c=smoothstep(.26,.10,x),h=pow(1.-x,3.)*.42,a=uA;
+ if(uDash>1.5){float w=mix(.18,1.,u),l=max(0.,1.-x/w),g=l*l*(.82+.18*sin(q.y*2.3-uT*44.));a*=g*u*u*smoothstep(1.,.90,u);vec3 k=mix(vec3(.85,.10,.01),vec3(1.,.72,.30),u*l);gl_FragColor=vec4(k*a,a*.25);return;}
+ if(uDash>.5){float e=abs(u*2.-1.),f=u-fract(uT*.55)*1.25+.12;a*=smoothstep(0.,.04,u)*mix(.30,.85,e*e)+.75*exp(-f*f*260.);}else a*=mix(.32,1.,smoothstep(.0,1.,u));
  vec3 k=mix(uCo,vec3(1.),smoothstep(.13,.0,x)*.65);gl_FragColor=vec4((k*c+uCo*h*.8)*a,clamp(c+h*.30,0.,1.)*a);}`;
 class Rib{constructor(n,dash,w){this.n=n;const g=new T.BufferGeometry(),I=[],S=new Float32Array(n*4);this.P=new Float32Array(n*6);this.N=new Float32Array(n*6);for(let i=0;i<n;i++){S.set([-1,i,1,i],i*4);if(i<n-1){const k=i*2;I.push(k,k+1,k+2,k+1,k+3,k+2)}}
   g.setIndex(I);g.setAttribute('position',new T.BufferAttribute(this.P,3));g.setAttribute('nx',new T.BufferAttribute(this.N,3));g.setAttribute('s',new T.BufferAttribute(S,2));this.u={...uni,uCo:{value:V(1,.5,.15)},uA:{value:0},uN:{value:1},uDash:{value:dash?1:0},uAsp:{value:1},uWp:{value:w}};
@@ -10,7 +11,7 @@ class Rib{constructor(n,dash,w){this.n=n;const g=new T.BufferGeometry(),I=[],S=n
  put(i,x,y,z){const p=this.P,n=this.N,j=i*6;p[j]=p[j+3]=x;p[j+1]=p[j+4]=y;p[j+2]=p[j+5]=z;if(i){const o=j-6;n[o]=n[o+3]=x;n[o+1]=n[o+4]=y;n[o+2]=n[o+5]=z;for(let c=0;c<3;c++)n[j+c]=n[j+3+c]=p[j+c]*2-p[o+c]}else for(let c=0;c<3;c++)n[j+c]=n[j+3+c]=p[j+c]}
  set(L){const c=Math.min(L.length,this.n);for(let i=0;i<c;i++)this.put(i,L[i].x,L[i].y,L[i].z);this.done(c)}
  done(c){this.k=c;this.u.uN.value=c;const g=this.m.geometry;g.setDrawRange(0,Math.max(0,c-1)*6);g.attributes.position.needsUpdate=g.attributes.nx.needsUpdate=true}}
-const TRC=new Rib(640,0,5.5),ARC=new Rib(160,1,9);let trcOn=0,trcA=0,trcN=0;
+const TRC=new Rib(640,0,6.5),ARC=new Rib(160,1,8),EMB=new Rib(40,2,19);EMB.u.uDash.value=2;let emb9=0;const ember=()=>{emb9=tNow};let trcOn=0,trcA=0,trcN=0;
 const TCO={stock:[1,.46,.10],draw:[.20,.78,1],fade:[1,.30,.62],high:[.62,1,.35],low:[1,.72,.16],run:[.78,.55,1]};
 /* ---------- What the club is set up to do right now ---------- */
 const SHOTS=[['stock','Stock','Full swing, straight at it'],['draw','Draw','Starts out, bends back in'],['fade','Fade','Bends the other way, lands soft'],['high','High','Straight up. Stops where it lands'],['low','Low','Stays under the wind'],['run','Run','Lands short and chases']];
@@ -26,7 +27,7 @@ function flyQ9(yaw,v,c,keep){const b9=launch(pos,yaw,v,c),D9=1/60,L=keep?[{x:b9.
 function lead(yaw,v,c){if(!c.side)return yaw;let y=yaw;for(let k=0;k<2;k++){const e=flyQ9(y,v,c),a=Math.atan2(e.x-pos.x,pos.z-e.z);y+=yaw-a}return y}
 function qSpeed(yaw,c){let lo=1,hi=110;const w=c.side;c.side=0;for(let i=0;i<11;i++){const m=(lo+hi)/2,e=flyQ9(yaw,m,c);Math.hypot(e.x-pos.x,e.z-pos.z)<carry?lo=m:hi=m}c.side=w;return(lo+hi)/2}
 const preS=preview;preview=function(){preS();arcUp()};
-function arcUp(){const on=carry>3&&cl&&cl.a&&!gv&&st=='aim'&&!bot;ARC.m.visible=on;if(!on)return;const yaw=base+aim,c=shapeC(),v=qSpeed(yaw,c),y=ctp()?lead(yaw,v,c):yaw,L=flyQ9(y,v,c,2);ARC.set(L);ARC.u.uCo.value.set(...(uni.uNt.value?[.2,.95,1]:TCO[ctp()?SHT:'stock']))}
+function arcUp(){const on=carry>3&&cl&&cl.a&&!gv&&st=='aim'&&!bot;ARC.m.visible=on;if(!on)return;ring.beam.visible=false;const yaw=base+aim,c=shapeC(),v=qSpeed(yaw,c),y=ctp()?lead(yaw,v,c):yaw,L=flyQ9(y,v,c,2);ARC.set(L);ARC.u.uCo.value.set(...(uni.uNt.value?[.2,.95,1]:TCO[ctp()?SHT:'stock']))}
 /* ---------- The contest: six shots and the whole ball to hit them with ---------- */
 {const s=document.createElement('style');s.textContent=`#shT{position:fixed;left:12px;right:80px;bottom:84px;max-width:380px;height:60px;display:grid;grid-template-columns:repeat(6,1fr);background:#081424d9;border-radius:16px;box-shadow:inset 0 0 0 1.5px var(--cy);overflow:hidden}#shT[hidden]{display:none}#shT button{background:none;box-shadow:none;border-radius:0;min-width:0;min-height:0;height:60px;padding:6px 0 5px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;font-size:12.5px;line-height:1;font-weight:600;color:#d5eaf0}#shT svg{width:30px;height:28px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}#shT circle{fill:currentColor;stroke:none}#shT button[aria-pressed=true]{background:var(--cy);color:#04121a}#shT button:focus-visible{outline:3px solid #fff;outline-offset:-4px}
 .film #shT{opacity:0}@media(min-width:760px){#shT{left:auto;right:80px;width:380px}}@media(max-height:480px){#shT{left:12px;right:auto;width:330px;bottom:18px;height:54px}#shT button{height:54px}body:has(#shT:not([hidden])) #foot{left:352px}}`;document.head.append(s);
@@ -66,7 +67,8 @@ burst=function(p,n,v){const s=surf(p.x,p.z);if(v>5)return plunge(p);const h=Math
 let shk=0,pulse9=0;const firS=fire2;fire2=function(yaw,s9,c,w){const l=lie,pw=clamp(s9/52,.25,1.15),at9={...pos},dx=Math.sin(yaw),dz=-Math.cos(yaw);firS(yaw,s9,c,w);trcN=0;trcOn=cl.a?1:0;trcA=cl.a?1:0;TRC.k=0;TRC.u.uCo.value.set(...(uni.uNt.value?[.2,.95,1]:TCO[ctp()?SHT:'stock']));ARC.m.visible=false;if(!cl.a||skipB)return;
   spray(at9,l,(l=='sand'?1.25:l=='tee'&&cl.i<3?.35:.85)*pw,dx*.8,dz*.8);thump(at9.x,at9.z,.8*pw);if(l=='tee'&&cl.i<5)pt9(at9.x,at9.y,at9.z,dx*rr9(-.8,.6)+rr9(-.6,.6),rr9(2.2,3.2),dz*rr9(-.8,.6)+rr9(-.6,.6),[.75,.55,.30],1,.075,1.1,0);if(!calm&&!botUp()){slow=.10;shk=.9*pw;pulse9=.055*pw}};
 /* ---------- Every frame ---------- */
-const lkD=lookDraw;lookDraw=function(dt){uni.uWd.value.set(wind.x,wind.z);uni.uImp.value.z+=dt;const asp=cam.aspect;TRC.u.uAsp.value=ARC.u.uAsp.value=asp;
+const lkD=lookDraw;lookDraw=function(dt){uni.uWd.value.set(wind.x,wind.z);uni.uImp.value.z+=dt;const asp=cam.aspect;TRC.u.uAsp.value=ARC.u.uAsp.value=EMB.u.uAsp.value=asp;TRC.u.uWp.value=window.KLZ?15:6.5;
+  {const on=emb9&&tNow-emb9<.06&&st=='fly'&&b&&land<1&&rec.length>5&&!calm;EMB.m.visible=!!on;if(on){const n=Math.min(38,rec.length),o=rec.length-n;for(let i=0;i<n;i++){const r=rec[o+i];EMB.put(i,r.x,r.y,r.z)}EMB.put(n,b.x,b.y,b.z);EMB.done(n+1);EMB.u.uA.value=.95}}
   trail.visible=false;const run=(st=='fly'||st=='wait'||st=='replay'||st=='end')&&trcOn&&!(st=='replay'&&swR);if(st=='replay'&&!swR&&cl&&cl.a&&rec.length>4){const n=Math.min(rec.length,rp|0,640);if(n<trcN||trcN>n)trcN=0;trcOn=1;trcA=1;while(trcN<n){const r=rec[trcN];TRC.put(trcN++,r.x,r.y,r.z)}TRC.done(trcN);TRC.m.visible=trcN>2}
   else if(run&&st=='fly'){const stop9=land>0?land+26:1e9;while(trcN<rec.length&&trcN<639&&trcN<stop9){const r=rec[trcN];TRC.put(trcN++,r.x,r.y,r.z)}if(b&&trcN<639&&trcN<stop9){TRC.put(trcN,b.x,b.y,b.z);TRC.done(trcN+1)}else TRC.done(trcN);TRC.m.visible=TRC.k>2}
   else if(run&&trcA>0){trcA-=dt*(st=='wait'?.42:.9);TRC.m.visible=trcA>0&&TRC.k>2}else{TRC.m.visible=false;if(st!='fly')trcOn=0}TRC.u.uA.value=clamp(trcA,0,1)*.95;

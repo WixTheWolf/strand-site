@@ -83,7 +83,7 @@ const scoreNow=p=>{let n=0,k=0;p.card.forEach((s,i)=>{if(s){n+=s-PARS[i];k++}});
 function preview(){
   const yaw=base+aim,on=carry>.2;ring.visible=on;line.visible=on&&!cl.a;show('carry',on);if(!on){mapDraw($('map'),pos);return}show('tip',false);
   const x=pos.x+Math.sin(yaw)*carry,z=pos.z-Math.cos(yaw)*carry;ring.beam.visible=cl.a>0;ring.position.set(x,Math.max(ht(x,z),0)+(cl.a?.05:.015),z);mapDraw($('map'),pos,cl.a?{x,z}:null);
-  const D=Math.hypot(x-cp.x,z-cp.z);ring.scale.setScalar(cl.a?Math.max(.6,D*.022):.13);const g=ht(x,z)>0?grad(x,z):[0,0];ring.quaternion.setFromUnitVectors(V(0,1,0),V(-g[0],1,-g[1]).normalize());
+  const D=Math.hypot(x-cp.x,z-cp.z);ring.scale.setScalar(cl.a?Math.max(.5,D*.017):.13);const g=ht(x,z)>0?grad(x,z):[0,0];ring.quaternion.setFromUnitVectors(V(0,1,0),V(-g[0],1,-g[1]).normalize());
   $('cv').textContent=cl.a?Math.round(carry*YD):Math.round(carry*3.281);$('cu').textContent=cl.a?'yard carry':'foot putt';
   if(!cl.a){/* straight aim line only: the break is yours to read */const a=line.geometry.attributes.position;for(let i=0;i<64;i++){const px=mix(pos.x,x,i/63),pz=mix(pos.z,z,i/63);a.setXYZ(i,px,ht(px,pz)+.03,pz)}a.needsUpdate=true}}
 /* how much higher the ground is to the right of the aim line, per metre */
@@ -229,7 +229,7 @@ addEventListener('keydown',e=>{if(botUp()&&/^(aim|swing|fly|wait)$/.test(st)){if
   if(!carry)carry=Math.min(cl.max,pinDist()*.95);if(k=='ArrowUp')carry=Math.min(cl.max,carry+cl.max*.006);if(k=='ArrowDown')carry=Math.max(.5,carry-cl.max*.006);if(k=='ArrowLeft')aim-=.004;if(k=='ArrowRight')aim+=.004;preview()});
 
 /* ---------- Cameras and loop ---------- */
-function size(){const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight;if(!w||!h)return;gl.setPixelRatio(PR);gl.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();uni.uFlagH.value=h*PR/2;lookSize(Math.floor(w*PR),Math.floor(h*PR))}
+function size(){if(window.KLZ)return;const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight;if(!w||!h)return;gl.setPixelRatio(PR);gl.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();uni.uFlagH.value=h*PR/2;lookSize(Math.floor(w*PR),Math.floor(h*PR))}
 addEventListener('resize',size);if(window.ResizeObserver){const ro=new ResizeObserver(()=>size());ro.observe(cv)}
 function fov(f){const a=cam.aspect,v=a<1?f:Math.min(f,2*Math.atan(Math.tan(f*.0087)*1.35/Math.sqrt(a))*57.3);if(Math.abs(cam.fov-v)>.01){cam.fov+=(v-cam.fov)*.06;cam.updateProjectionMatrix()}}
 function safe(v){const g=Math.max(ht(v.x,v.z),0)+.7;if(v.y<g)v.y=g}
@@ -258,7 +258,7 @@ function update(dt){
 let mapN=0;
 function draw(dt){
   if(st=='load'&&cur<0)return;tNow+=dt;uni.uT.value=tNow;if(st!='load')update(dt);
-  const inHole=(st=='end'&&mode!='contest')||(st=='replay'&&rp>rec.length-2&&mode!='contest'),D=cam.position.distanceTo(pv.set(pos.x,pos.y,pos.z)),r=clamp(D*.0042*(cam.fov/42),.036,.8);
+  const inHole=(st=='end'&&mode!='contest')||(st=='replay'&&rp>rec.length-2&&mode!='contest'),D=cam.position.distanceTo(pv.set(pos.x,pos.y,pos.z)),r=clamp(D*(window.KLZ?.0066:.0042)*(cam.fov/42),.036,.8);
   ball.scale.setScalar(r);ball.position.set(pos.x,pos.y-R+r-(inHole?.35:0),pos.z);ball.visible=!(st=='replay'&&swR==2)&&st!='title'&&st!='intro'&&!inHole&&!(st=='wait'&&rest>.4&&b&&b.done=='water');
   uni.uBall.value.set(pos.x,Math.max(0,pos.y-R-ht(pos.x,pos.z)),pos.z);if(!ball.visible)uni.uBall.value.set(999,0,999);
   if(st=='fly'||st=='replay'){path.unshift([pos.x,ball.position.y,pos.z]);if(path.length>TR)path.pop();const a=trail.geometry.attributes.position;
