@@ -44,8 +44,8 @@ const d=document.createElement('div');d.id='tvr';d.hidden=true;d.innerHTML='<spa
 const b=document.createElement('button');b.id='tvO';b.type='button';b.className='q';b.hidden=true;$('mor').querySelector('.row').append(b);const U=()=>{b.textContent='TV replays: '+(TVP.off?'off':'on')};U();b.onclick=()=>{TVP.off=!TVP.off;mem('strand-tvr',TVP.off?'0':'1');U()};const mnT=MN.set;MN.set=()=>{const m=mnT(),l=m[2],i=l.findIndex(r=>r[0]=='mRl');l.splice(i<0?l.length:i+1,0,['tvO',b.textContent,'The great shots and the awful ones']);return m}}
 const tvT=C=>(performance.now()-C.t0)/1000;
 /* is this worth putting on television? */
-function tvK(s,sc){const a=s.cl.a;if(s.how=='water')return'w';if(s.how=='in'){if(a)return'g';if(sc&&sc>=s.par+3)return't';return s.w>6||sc&&sc<s.par?'p':''}
-  if(a){if(s.d<2.2&&s.w>32)return'g';/* a bomb, but not every bomb */if(s.cl.i<3&&s.y>=240&&s.sf=='mown'&&hits-TVP.dr>11){TVP.dr=hits;return'g'}if(s.ca>46&&s.w<s.ca*.36)return't';return''}return s.w&&s.d0>.62&&s.d0<1.35?'m':''}
+function tvK(s,sc){const a=s.cl.a;if(s.how=='water')return'w';if(s.how=='in'){if(a)return'g';if(sc&&sc>=s.par+3)return't';return s.w>4.6||sc&&sc<s.par?'p':''}
+  if(a){if(s.d<(s.w>90?3.2:2.2)&&s.w>32)return'g';/* a bomb, but not every bomb */if(s.cl.i<3&&s.y>=240&&s.sf=='mown'&&hits-TVP.dr>11){TVP.dr=hits;return'g'}if(s.ca>46&&s.w<s.ca*.36)return't';return''}return s.w&&s.d0>.62&&s.d0<1.35?'m':''}
 function tvTx(s,k,sc){if(k=='t'&&s.how!='in')return['Nope',`It went ${s.y} yards. ${s.cl.n}.`];if(k=='m')return['Missed it',`From ${far(s.d0)}.`];if(s.how=='in'&&!s.cl.a&&sc>=s.par+3)return[sc==8?'Snowman':sc+' on a par '+s.par,'Nobody say anything.'];const[a,b]=klSlam(s,sc);return[a,b]}
 const tvLn=(n,k)=>{const q=n+k,c=TVP.last[q]|0,A=TVA[k];TVP.last[q]=c+1;mem('strand-tvx',JSON.stringify(TVP.last));if(n=='Duke'||c%3==0)return(n=='Duke'?c:c/3)%2;const u=TVP.us[k]||(TVP.us[k]=[]);if(!u.length)u.push(...shuf(A.map((a,i)=>i)));return 2+u.pop()};
 /* ---------- On the air ---------- */
