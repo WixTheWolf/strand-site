@@ -49,7 +49,7 @@ let RL9=null;function roll9(){const on=live9()&&st=='fly'&&b&&!b.air&&!b.done&&!
 let WN9=null;function wind9(){if(!live9())return;if(!WN9){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nz9();s.loop=true;f.type='bandpass';f.Q.value=.45;f.frequency.value=380;g.gain.value=0;s.connect(f).connect(g).connect(master);s.start();WN9={f,g}}const m=Math.hypot(wind.x,wind.z),on=/^(aim|meter|swing|fly|wait|chat|intro)$/.test(st),q=hush9();WN9.g.gain.setTargetAtTime(on?(.006+m*.0028)*(.7+.5*Math.sin(tNow*.7)*Math.sin(tNow*.31))*(q?.15:1):0,ac.currentTime,.4);WN9.f.frequency.setTargetAtTime(300+m*26+90*Math.sin(tNow*.43),ac.currentTime,.4)}
 /* a putt that matters: everything drops away */
 const hush9=()=>nine()&&/^(aim|meter|swing)$/.test(st)&&!!cl&&!cl.a&&!botUp()&&!skipB&&pinDist()<7&&(shots+1<=hole.par||(four()?last4():mode=='round'&&RD&&RD.hole>=endR()-1));
-const mlF=musLevel;musLevel=function(){if(musG&&ac&&hush9()&&!(typeof CLU!='undefined'&&CLU)){musG.gain.setTargetAtTime(songV*.045,ac.currentTime,.5);return}mlF()};
+const mlF=musLevel;musLevel=function(){if(musG&&ac&&!muted&&hush9()&&!(typeof CLU!='undefined'&&CLU)){musG.gain.setTargetAtTime(songV*.045,ac.currentTime,.5);return}mlF()};
 /* ---------- Replays: three angles, a new one each time you press it ---------- */
 let RA9=0;const rpF=$('rep').onclick;$('rep').onclick=e=>{rpF(e);RA9++};
 const upF=update;let q9t=0;update=function(dt){upF(dt);roll9();if((q9t+=dt)>.2){q9t=0;wind9();if(/^(aim|meter|swing)$/.test(st))musLevel()}

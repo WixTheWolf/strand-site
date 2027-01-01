@@ -86,7 +86,7 @@ const TNQ={k:'',t:0,up:new Map(),wt:new Map()};function tnTurn(){const g=LV.g;if
   const H=LG9[g.k],G=gonL().filter(q=>q.bz);if(!G.length)return;/* the tee just opened */if(now-TNQ.t>1500&&now-TNQ.t<20000)for(const q of G)if(TNQ.w.has(q.id)&&!TNQ.up.has(q.id)){TNQ.up.set(q.id,now);tnSend('up',q,{h:g.h+1})}
   /* everybody else is in */const A=[...LV.P.values()].filter(q=>q.j>0&&q.i==LV.gi&&!q.aw&&!q.hd);if(A.length&&A.every(q=>doneL(q)))for(const q of G)if(!TNQ.wt.has(q.id)&&now-(TNQ.up.get(q.id)||-1e9)>40000){TNQ.wt.set(q.id,now);tnSend('wait',q,{h:g.h+1,w:A.length})}}
 /* and for the man who is looking at it: a bell, and a word */
-function tnBell(){if(!ac||ac.state!='running'||muted)return;const t=ac.currentTime;[[880,0],[1318.5,.16]].forEach(([f,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.3,t+d+.01);g.gain.exponentialRampToValueAtTime(.001,t+d+.9);o.connect(g);g.connect(master);o.start(t+d);o.stop(t+d+1)});try{navigator.vibrate&&navigator.vibrate([90,60,90])}catch(e){}}
+function tnBell(){const o9=rsOut();if(!o9)return;const t=ac.currentTime;[[880,0],[1318.5,.16]].forEach(([f,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.3,t+d+.01);g.gain.exponentialRampToValueAtTime(.001,t+d+.9);o.connect(g);g.connect(o9);o.start(t+d);o.stop(t+d+1)});try{navigator.vibrate&&navigator.vibrate([90,60,90])}catch(e){}}
 let tnH='',tnW='';const stTN=stepL;stepL=async function(){const g=LV.g,k=g?g.i+'.'+g.h:'',go=g&&LV.ph=='golf'&&!g.over&&LV.h!=g.h&&k!=tnH&&!busy;if(go){tnH=k;if(g.h)tnBell()}return stTN()};
 function tnSelf(){const g=LV.g;if(!g||g.over||LV.ph!='golf'||!(g.k in LG9)||LV.h!=g.h||LV.card[g.h]||!/^(aim|wait|fly)$/.test(st))return;const o=othersL().filter(q=>q.i==LV.gi&&!q.aw);if(!o.length||!o.every(q=>doneL(q)))return;const k=g.i+'.'+g.h;if(tnW==k)return;tnW=k;tnBell();pop7(o.length>1?'Everybody is in but you':o[0].n+' is in. He is waiting on you','s',2800)}
 /* a tap on the alert, with the game still open behind it */
@@ -114,3 +114,13 @@ const tvTN=$('tV').onclick;$('tV').onclick=()=>{if(!LV.name&&ME&&ME.name in PRO)
 TN.go=c=>{const t=setInterval(()=>{if(!window.ALL9)return;if(LV.net)return clearInterval(t);if(st!='title'||$('title').hidden){/* he is in the middle of a hole of his own: tell him, do not pull him off it */if(st!='load'&&st!='intro'){clearInterval(t);TN.pd={c,t:Date.now()};pop7('Somebody went live. Room '+c,'s',4200)}return}clearInterval(t);$('tV').onclick();const s=tnMem();if(s&&s.code==c)backL(s);else if(ME&&ME.name in PRO){LV.name=ME.name;joinL(c,false).then(()=>{if(!LV.net){LV.msg='That room is closed. Start a new one.';uiL()}})}else{$('lvC').value=c;LV.msg=`Room ${c}. Pick your guy, then tap Join.`;uiL();setTimeout(()=>{LV.msg=''},60000)}},150)};
 /* ?live=ABCD, from the alert or from the invite */
 {const m=/[?&]live=([A-Za-z]{4})\b/.exec(location.search);if(m){const c=m[1].toUpperCase();try{history.replaceState(null,'',location.pathname)}catch(e){}TN.go(c)}}
+/* ---------- 3. In a live room you hear the guys, not the game ---------- */
+/* No music, no booth, no crowd, no clubs, no clips, from the second he walks in until he leaves. Two things still come through, because a person sent them or needs them: the air horn and the bell that says you are up.
+   Menu, Turn sound on, brings the game back for the man who wants it */
+const RS={on:0,was:false,hand:0,g:null};
+const rsSet=v=>{muted=v;for(const e of[tv,typeof cutv=='undefined'?null:cutv])if(e)e.muted=v;if(master)master.gain.value=v?0:.9;if(v)tkStop();$('mS').textContent=v?'Turn sound on':'Turn sound off';musLevel()};
+function rsOut(){if(!ac||ac.state!='running')return null;if(!muted)return master;if(!RS.on||RS.was||RS.hand)return null;if(!RS.g){RS.g=ac.createGain();RS.g.gain.value=.8;RS.g.connect(ac.destination)}return RS.g}
+function rsTick(){const r=!!LV.net;if(r&&!RS.on){RS.on=1;RS.hand=0;RS.was=muted;rsSet(true)}else if(!r&&RS.on){RS.on=0;if(!RS.hand)rsSet(RS.was)}/* the sound can start up after he is already in */if(RS.on&&muted&&master&&master.gain.value>0){master.gain.value=0;tkStop();musLevel()}}
+setInterval(rsTick,120);
+const mSRS=$('mS').onclick;$('mS').onclick=()=>{if(RS.on)RS.hand=1;mSRS();musLevel()};
+const vcRS=vcUI;vcUI=function(){vcRS();if(RS.on&&muted&&!VCE.msg&&vcCan()&&!vcTalk().length)$('vcM').textContent+=' Game sound is off in here.'};
