@@ -35,7 +35,7 @@ const mat=(v,f,o={})=>new T.ShaderMaterial({uniforms:uni,vertexShader:LIB+v,frag
 let cv=$('c'),gl;
 for(const o of[{antialias:true,powerPreference:'high-performance'},{antialias:false},{antialias:false,precision:'mediump'}]){try{gl=new T.WebGLRenderer({canvas:cv,...o});break}catch(e){const n=cv.cloneNode();cv.replaceWith(n);cv=n;gl=null}}
 if(!gl)throw Error('no WebGL');
-cv.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('The phone ran out of graphics memory.')});
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();err9('graphics',document.hidden?'lost while away':'lost');/* the phone took the picture away while he was somewhere else, or he is only on the front page: start it again by itself. Rounds and scores are saved */const again=()=>{try{sessionStorage.setItem('n9',Date.now())}catch(x){}location.reload()};if(document.hidden)document.addEventListener('visibilitychange',()=>{if(!document.hidden)again()});else if(window.ALL9&&st=='title')again();else fail('The phone ran out of graphics memory.')});
 let PR=Math.min(devicePixelRatio||1,phone?1.75:2);
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(42,1,.08,6000);
 const add=(g,m,o=0)=>{const x=new T.Mesh(g,m);x.frustumCulled=false;x.renderOrder=o;scene.add(x);return x};
