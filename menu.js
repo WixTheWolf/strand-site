@@ -63,7 +63,7 @@ function mnUI(v){mnV=v;const[t,p,L,X]=MN[v](),D=$('mn').firstChild,row=([id,n,d,
  D.replaceChildren(...[ggE('h2','',t),p?ggE('p','',p):'',gr(L),...(X?[ggE('h3','',X[0]),gr(X[1])]:[]),bk].filter(Boolean))}
 function mnOpen(v){mnBk='';mnUI(v);open('mn');$('mn').scrollTop=0;if(v!='set')brdGet()}
 /* the switches flip in place. Everything else opens, and Back comes home to this page */
-function mnGo(id){const e=$(id);if(id=='mRl'||id=='n9O'){snd();e.onclick();const y=$('mn').scrollTop;mnUI(mnV);$('mn').scrollTop=y;return}show('mn',false);mnBk=mnV;e.onclick?e.onclick():e.click();mnW()}
+function mnGo(id){const e=$(id);if(id=='mRl'||id=='n9O'||id=='tvO'){snd();e.onclick();const y=$('mn').scrollTop;mnUI(mnV);$('mn').scrollTop=y;return}show('mn',false);mnBk=mnV;e.onclick?e.onclick():e.click();mnW()}
 let mnT=0;function mnW(){clearInterval(mnT);const t=performance.now();mnT=setInterval(()=>{if(!mnBk||st!='title'){mnBk='';return clearInterval(mnT)}if(performance.now()-t<250||$('title').hidden||document.querySelector('.sheet:not([hidden])')||[...$('title').parentNode.children].some(e=>/^(slate|film|show)$/.test(e.id)&&!e.hidden))return;clearInterval(mnT);const v=mnBk;mnBk='';if(v=='board')lbOpen(1);else mnOpen(v)},70)}
 /* ---------- Side games: grouped, with the man to beat on every one ---------- */
 const SDG=[['On the course',['pc','ko','rs','wd','ld','ctp','ck','co','dp']],['Cart races',['r5','r3','r8']],['Swing your phone',['sl','sf','st']]];

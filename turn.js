@@ -24,7 +24,7 @@ p2pNet=async function(code,cb,lost,make,back){if(!window.Peer)await lib(window.S
   const me={},C=new Map(),at={},SB={},W=new Map(),RC=new Set(),GN=new Map(),R=tnLine();let iamF=null,iamT=0,P,A=null,role='',all={},up=null,rid='',upAt=0,dead=0,last=now(),sub=null,men=(S.men||[]).filter(m=>m[0]!=pid),sk=0,lone=0,grace=0;
   for(const[k,o]of S.all||[])if(k!=pid&&o)all[k]={...o,ph:'away',aw:o.aw||Date.now()};
   const N9={pid,tok,atk,SB,get peer(){return P.p},get role(){return role},get men(){return men},get all(){return all},ways:()=>[...C.values()].map(c=>c.rt?'server':'straight').join(),send:q=>{Object.assign(me,q)},
-    sub:x=>{sub=tnSub(x);me.bz=sub?1:0;SB[pid]=sub;if(role=='relay')sbOut();else if(up&&up.open)up.send({sb:sub})},
+    /* something everybody hears once */say:o=>R.send(room,{from:pid,rp:o}),sub:x=>{sub=tnSub(x);me.bz=sub?1:0;SB[pid]=sub;if(role=='relay')sbOut();else if(up&&up.open)up.send({sb:sub})},
     now:()=>{if(role=='guest'){if(up&&up.open)up.send({...me})}else if(role=='relay')shout()},woke:()=>beat(),
     leave:()=>{dead=1;clearInterval(iv);try{if(up&&up.open)up.send({bye:1});for(const c of C.values())if(c.open)c.send({sy:{bye:pid}})}catch(e){}setTimeout(()=>{P.kill();if(A)A.kill();R.close()},250)}};
   /* a line that comes back by itself after the phone has been asleep */
@@ -37,7 +37,7 @@ p2pNet=async function(code,cb,lost,make,back){if(!window.Peer)await lib(window.S
   const dial=(id,ms,cap)=>new Promise(ok=>{let dn=0,n=1,st9=0;const fin=c=>{if(!c){if(--n<1&&!dn){dn=1;ok(null)}return}if(dn){try{c.close()}catch(e){}return}dn=1;ok(c)},go=()=>{if(st9||dn||id==room)return;st9=1;n++;rtCall(id).then(fin)};call9(id,cap||9000).then(c=>{if(!c)go();fin(c)});setTimeout(go,ms||(TN.rt?250:2800))});
   const rtFind=ms=>new Promise(ok=>{let dn=0;const fin=m=>{if(dn)return;dn=1;clearInterval(iv);clearTimeout(t);if(iamF==fin)iamF=null;ok(m)},ask=()=>R.send(room,{who:1,from:pid}),iv=setInterval(ask,600),t=setTimeout(fin,ms,null);iamF=fin;ask()});
   const iam=to=>{iamT=now();R.send(room,{iam:pid,from:pid,to,j:me.j||99,lv:liveN()+1})};
-  R.join(room,m=>{if(dead||!m||typeof m.from!='string'||m.from==pid)return;if(m.who){if(role=='relay')iam(m.from)}else if(m.iam){if(m.to&&m.to!=pid)return;if(iamF)iamF(m);else if(role=='relay'&&!sk){/* two of us think we are carrying it. The one with more men keeps it, then the one who was here first */const a=liveN()+1,j=me.j||99,o=numL(m.j,99),l=numL(m.lv);if(l>a||l==a&&(o<j||o==j&&m.iam<pid))seek(m.iam);else if(now()-iamT>800)iam()}}
+  R.join(room,m=>{if(dead||!m||typeof m.from!='string'||m.from==pid)return;if(m.rp){if(N9.onrp&&all[m.from])N9.onrp(m.rp)}else if(m.who){if(role=='relay')iam(m.from)}else if(m.iam){if(m.to&&m.to!=pid)return;if(iamF)iamF(m);else if(role=='relay'&&!sk){/* two of us think we are carrying it. The one with more men keeps it, then the one who was here first */const a=liveN()+1,j=me.j||99,o=numL(m.j,99),l=numL(m.lv);if(l>a||l==a&&(o<j||o==j&&m.iam<pid))seek(m.iam);else if(now()-iamT>800)iam()}}
     else if(typeof m.call=='string'&&m.to==pid&&m.call.startsWith(room+'-')&&!RC.has(m.call)){RC.add(m.call);inb(tnPipe(R,m.call,m.from,1))}},()=>{if(role=='relay')iam()});
   const fresh=k=>C.has(k)&&now()-(at[k]||0)<6000,here=k=>fresh(k)&&all[k]&&!all[k].aw,liveN=()=>[...C.keys()].filter(here).length;
   /* somebody calling me */
