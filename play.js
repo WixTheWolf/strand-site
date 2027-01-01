@@ -132,7 +132,7 @@ const menD7=menDraw;menDraw=function(dt){menD7(dt);if(cur==15||CX7.length)cross7
 /* ---------- Every frame ---------- */
 const upd7=update;update=function(dt){if(spd7()){spdTick(dt);if(!FUN||st=='race')return}
   const B=st=='fly'?b:null,ps=B?{x:B.x,y:B.y,z:B.z}:null,h0=B?B.hit:0,t0=B?B.t:0,T0=trees;if(B&&B.ghost)trees=[];
-  if(st=='meter'&&SME.horn&&mT/mD>.36){SME.horn=0;hornS();LV.jolt=.9;pop7('Air horn','s')}
+  if(SME.horn&&(st=='meter'&&mT/mD>.36||st=='aim'&&thPull()>.9&&!(dr&&dr.up))){SME.horn=0;hornS();LV.jolt=.9;pop7('Air horn','s')}
   try{upd7(dt)}finally{if(T0!==trees&&B&&B.ghost)trees=T0}
   if(!B||B!==b)return;if(CART7&&CART7.on&&st=='fly'&&hit7(ps,CART7)){CART7.on=0;pop7('Off the beer cart','s',1700);if(FLY7)FLY7.air=false}
   if(cur==15&&st=='fly')for(const c of CX7)if(!c.hit&&c.x!=null&&hit7(ps,c)){c.hit=1;if(FLY7){FLY7.air=false;CR7++;pop7('Got him. One stroke back','s f',2300);clap(.8)}setTimeout(()=>say(c.n,fresh(pro(c.n).yap),3200),700)}

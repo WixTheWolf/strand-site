@@ -48,7 +48,7 @@ const SWF={wix:[['wix0',1.45,'i'],['wix1',1.45,'t'],['wix2',1.45,'fr']],nick:[['
  rhett:[['rhett0',1.45,'t'],['rhett1',1.21,'t']],jbone:[['jbone0',1.08,'t']],pmo:[['pmo5',1.45,'i'],['pmo6',1.45,'i']],gord:[['gord0',1.45,'t'],['gord1',1.45,'f']],darcy:[['darcy0',1.3,'t'],['darcy1',.53,'t']],hummel:[['hummel0',.74,'t'],['hummel1',1.45,'rc']],blonski:[['blonski0',1.45,'ti']],
  drew:[['drew0',1.45,'ti'],['drew5',1.4,'i'],['drew2',1.45,'rb'],['drew3',1.45,'t']],kane:[['kane5',1.45,'t'],['kane1',1.45,'t'],['kane3',1.45,'i'],['kane6',1.45,'t']],mattyo:[['mattyo0',1.45,'ti'],['mattyo1',1.45,'ti'],['mattyo2',1.45,'t'],['mattyo3',1.45,'i']],brett:[['brett0',1.45,'i'],['brett1',1.45,'i']],duke:[['duke0',1.6,'ti']]};
 /* seconds into each clip when the club meets the ball */
-const SWT={};for(const k in SWF)SWT[k]=SWF[k].map(a=>a[1]);
+/* seconds of the real swing a flick still gets: the way down */const TH0=.42,SWT={};for(const k in SWF)SWT[k]=SWF[k].map(a=>a[1]);
 /* the blue bucket hat is Matty O., the grey cap in the desert and the one with no shirt are Kane. P-Mo is the white shirt and olive shorts, Drew the light blue hat */
 const swFile=(k,n)=>'sw_'+SWF[k][n][0]+'.mp4';
 let swMode=0,cutHit=0,cutF=null,cutK=0,cutOkd=0;try{const o=localStorage.getItem('strand-real');swMode=clamp(+(localStorage.getItem('strand-swings')??(o=='2'?2:0))||0,0,2)}catch(e){}
@@ -63,17 +63,17 @@ function swPick(k){const K=swKind(),key=[k,K,hits,hole&&hole.name||cur].join();i
   if(window.__swi!=null&&SWF[k][window.__swi])swPi=window.__swi;return swPi}
 const cutWant=()=>{if(mode=='fun'&&(!FUN||FUN.t!='drive'||FUN.n))return null;if(swMode==2||calm||mode=='contest'||!cl||window.__hold&&!window.__cut)return null;if((swMode==1||mode=='fun')&&shots>0)return null;const k=swKey(whoN());return SWF[k]&&swPick(k)>=0?k:null};
 /* have the next man's clip downloaded before he swings */
-function cutLoad(){const k=cutWant();if(!k||cutF)return;const u='media/'+swFile(k,swPi);if(cutv.dataset.u!=u){cutv.dataset.u=u;cutv.preload='auto';cutv.src=u;cutv.load()}}
+function cutLoad(){const k=cutWant();if(!k||cutF)return;const u='media/'+swFile(k,swPi);if(cutv.dataset.u!=u){cutv.dataset.u=u;cutv.preload='auto';cutv.src=u;cutv.load();/* wind it to the top of his backswing: your thumb does the first half */const h9=SWT[k][swPi];cutv.onloadedmetadata=()=>{if(cutv.dataset.u==u&&!cutF&&h9)try{cutv.currentTime=Math.max(0,h9-TH0)}catch(e){}}}}
 function cutPrime(){cutv.muted=true;cutv.src='media/sw_hummel0.mp4';cutv.dataset.u='';const p=cutv.play();if(p)p.then(()=>{if(!cutF)cutv.pause()}).catch(()=>{});cutv.muted=false}
 /* returns true if the real swing is on screen; go() launches the ball */
-function cutGo(go){swNo++;const k=cutWant();if(!k)return false;cutLoad();const n=swPi,hit=SWT[k][n],id=++cutK,nm=whoN(),t0=performance.now();let shown=0;SWU[SWF[k][n][0]]=swNo;cutTurn[k]=(cutTurn[k]||0)+1;cutF=go;sw.fn=null;sw.ph='hold';
+function cutGo(go){swNo++;const k=cutWant();if(!k)return false;cutLoad();const n=swPi,hit=SWT[k][n],id=++cutK,nm=whoN(),t0=performance.now(),S9=FLK?Math.max(0,hit-TH0):0;let shown=0;SWU[SWF[k][n][0]]=swNo;cutTurn[k]=(cutTurn[k]||0)+1;cutF=go;sw.fn=null;sw.ph='hold';
   $('cutN').textContent=nm;$('cutT').textContent=cl.a?cl.n+', '+Math.round(pinDist()*YD)+' yards to the pin':'Putter, '+Math.max(1,Math.round(pinDist()*YD*3))+' feet';$('cut').classList.toggle('fl',isL(nm)!=LEFTY.includes(nm));
-  cutv.muted=!!muted;try{cutv.currentTime=0}catch(e){}const p=cutv.play();if(p)p.catch(()=>{if(id==cutK){cutv.muted=true;cutv.play().catch(()=>{})}});
-  const w=()=>{if(id!=cutK||!cutF)return;const t=cutv.currentTime,el=(performance.now()-t0)/1000;if(!shown&&!cutv.paused&&t>.02&&cutv.videoWidth){shown=1;$('cut').classList.add('on');duck(1)}
-    if(skipB||t>=hit+.62||cutv.ended&&shown||el>4.5)return cutEnd(shown&&!cutv.muted);if(!shown&&el>.9||cutv.error)return cutBack();requestAnimationFrame(w)};requestAnimationFrame(w);return true}
+  cutv.muted=!!muted;try{if(Math.abs(cutv.currentTime-S9)>.04)cutv.currentTime=S9}catch(e){}const p=cutv.play();if(p)p.catch(()=>{if(id==cutK){cutv.muted=true;cutv.play().catch(()=>{})}});
+  const w=()=>{if(id!=cutK||!cutF)return;const t=cutv.currentTime,el=(performance.now()-t0)/1000;if(!shown&&!cutv.paused&&!cutv.seeking&&t>S9+.005&&cutv.videoWidth){shown=1;$('cut').classList.add('on');duck(1)}
+    if(skipB||t>=hit+.62||cutv.ended&&shown||el>4.5)return cutEnd(shown&&!cutv.muted);if(!shown&&el>(S9?.45:.9)||cutv.error)return cutBack(S9);requestAnimationFrame(w)};requestAnimationFrame(w);return true}
 function cutOff(){cutK++;cutF=null;$('cut').classList.remove('on');cutv.pause()}
 /* the clip could not start: swing in 3D instead */
-function cutBack(){const f=cutF;cutOff();duck(0);if(f&&st=='swing')swingGo(f)}
+function cutBack(fl){const f=cutF;cutOff();duck(0);if(!f||st!='swing')return;if(fl&&sw.f>.1){/* he already took it back with his thumb */sw.fn=f;sw.ph='down';sw.t=0;sw.f0=sw.f;sw.d9=.12}else swingGo(f)}
 function cutEnd(heard){const f=cutF;cutOff();duck(0);if(!f||st!='swing')return;cutHit=heard?1:0;sw.ph='thru';sw.t=.3;f();cutHit=0}
 $('cut').addEventListener('pointerdown',()=>{if(cutF)cutEnd($('cut').classList.contains('on')&&!cutv.muted)});
 addEventListener('keydown',e=>{if(e.key==' '&&cutF){e.preventDefault();e.stopImmediatePropagation();cutEnd(1)}},true);

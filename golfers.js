@@ -174,8 +174,8 @@ function menTick(dt){
     if(st=='meter'||st=='swing'){sw.t+=dt;const tp=topOf(),bt=cl.a?(st=='meter'?mD*.46:s[1]):.45;
       if(st=='meter'){if(sw.ph!='back'){sw.ph='back';sw.t=0;sw.go=0}sw.f=tp*ss(0,1,sw.t/bt)}
       else if(sw.ph=='back'){const w=bt+s[2]*(cl.a?1:0);sw.f=Math.max(sw.f,tp*ss(0,1,sw.t/bt));if(sw.t>w){sw.ph='down';sw.t=0;sw.f0=sw.f}}
-      else if(sw.ph=='down'){const d=cl.a?(s[6]||.28)*.86:.26,u=clamp(sw.t/d,0,1);sw.f=sw.f0*(1-u*u*(cl.a?1.0:1));if(u>=1){sw.ph='thru';sw.t=0;const f=sw.fn;sw.fn=null;m.swing(0,{...O,im:1});if(f)f();return}}
-    }else{sw.ph='';sw.f=0;sw.t=0;/* waggle */const t=tNow*(1.1/s[1])+m.wag,g=(t%5)<1.6&&!carry?Math.sin(t*7)*.10*(s[3]/90):0;O.wg=cl.a?g:0;if(carry)sw.f=0}
+      else if(sw.ph=='down'){const d=sw.d9?sw.d9:cl.a?(s[6]||.28)*.86:.26,u=clamp(sw.t/d,0,1);sw.f=sw.f0*(1-u*u*(cl.a?1.0:1));if(u>=1){sw.ph='thru';sw.t=0;sw.d9=0;const f=sw.fn;sw.fn=null;m.swing(0,{...O,im:1});if(f)f();return}}
+    }else if(thPull()){/* he goes back exactly as far as your thumb does */sw.ph='';sw.t=0;sw.f+=(topOf()*thPull()-sw.f)*(1-Math.exp(-dt*(dr.up?40:16)))}else{sw.ph='';sw.f=0;sw.t=0;/* waggle */const t=tNow*(1.1/s[1])+m.wag,g=(t%5)<1.6&&!carry?Math.sin(t*7)*.10*(s[3]/90):0;O.wg=cl.a?g:0;if(carry)sw.f=0}
     O.rel=sw.ph=='down'?Math.min(.999,ss(0,.55,sw.f/(sw.f0||1))):1;O.f0=sw.f0;m.swing(sw.f,O)}
   else if(st=='fly'||st=='wait'){if(!hero||!hAt)return;if(sw.ph=='thru'){sw.t+=dt;const s=hero.P.sw,am=cl.a?(cl.n=='Chip'?.7:2.2):topOf()*.9,u=ss(0,1,sw.t/(cl.a?.55:.35));hero.place(hAt.x,hAt.y,hAt.z,hAt.yaw);hero.swing(-am*u,{putt:!cl.a,len:cl.a?1:.86,wood:cl.i<3,tf:cl.a&&cl.n!='Chip'?sw.t:0})}}
   else if(st=='end'&&mode!='contest'){const n=endWho||whoN(),m=getMan(-1,n);actT+=dt;if(!endAt||endAt.c!=cur+n+shots){const a=.42,x=PIN.x+Math.sin(a)*.5+Math.cos(a)*.95,z=PIN.z-Math.cos(a)*.5+Math.sin(a)*.95;endAt={x,z,yaw:a+Math.PI/2,c:cur+n+shots}}m.place(endAt.x,ht(endAt.x,endAt.z),endAt.z,endAt.yaw,1);m.act(actK||'chill',actT)}

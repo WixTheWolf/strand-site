@@ -39,7 +39,7 @@ const clubS=()=>{if(!ctp()||!cl)return;const s=SHOTS.find(s=>s[0]==SHT);$('cn').
 /* show what it does right away, at the pin, before he has touched the power */
 function aimS(){if(!ctp()||st!='aim')return;if(!(carry>3)){const h=carry;carry=Math.min(pinDist(),cl.max);arcUp();carry=h}else preview()}
 const kitS=kit;kit=function(){kitS();const c=mode=='contest'&&st=='aim'&&!bot&&!aced;show('shT',c);if(c){show('spB',true);shUI();clubS()}};
-const adrS=address;address=function(...a){if(mode=='contest'&&!ballN)SHT='stock';adrS(...a);if(ctp()){$('tip').textContent='Pick a shot. Tap the ball to add spin. Drag down for power, sideways to aim, let go to swing.';show('tip',ballN<1);aimS()}else ARC.m.visible=false};
+const adrS=address;address=function(...a){if(mode=='contest'&&!ballN)SHT='stock';adrS(...a);if(ctp()){$('tip').textContent='Pick a shot. Tap the ball to add spin. Pull down for power, sideways to aim, then flick up or let go.';show('tip',ballN<1);aimS()}else ARC.m.visible=false};
 const engS=setEng;setEng=function(x,y){engS(x,y);if(st=='aim'&&cl&&cl.a){if(carry>3)preview();else aimS()}};
 const swiS=swing;swing=function(s9){if(!ctp()||s9||st!='aim'||!cl.a||SHT=='stock'&&!eng.x&&!eng.y)return swiS(s9);const c=shapeC(),yaw=base+aim,v=speedFor(pos,yaw,carry,c);fire(lead(yaw,v,c),v,c);kit()};
 /* say what the spin did */
