@@ -66,7 +66,7 @@ function tvSay(n,k,x){const v=voice&&!muted&&tvVx(n,k,x);if(!v)return;tvOn9=1;tk
 function tvHu(){if(tvOn9){tvOn9=0;tkPlay.id=(tkPlay.id||0)+1;tkStop();duck(0)}}
 /* ---------- Your own, right after you did it ---------- */
 const tvMy=()=>{const k=[cur,mode,RD?RD.seed+'.'+RD.turn:'',CUP?CUP.hole:''].join();if(TVP.hole!=k){TVP.hole=k;TVP.n=0;TVP.own=[]}};
-const fiTV=finish;finish=function(...a){if(!b||!cl||skipB||rec.length<=12||!/^(round|cup)$/.test(mode)||botUp())return fiTV(...a);
+const fiTV=finish;finish=function(...a){if(!b||!cl||skipB||rec.length<=12||!(/^(round|cup)$/.test(mode)||window.WK&&WK.day)||botUp())return fiTV(...a);
   tvMy();const c=SEG.length;keep9(b.done);const s=SEG.length>c?SEG[SEG.length-1]:null,sc=b.done=='in'?shots:0,k=s?tvK(s,sc):'';if(!k)return fiTV(...a);if(s.dry==null)s.dry=!!b.dry;const x=tvLn(s.n,k);
   if(window.LVON&&LV.net){if(!TVP.off)TVP.q.push({s,k,x,sc,me:1,g:LV.gi,h:LV.h});tvTell(s,k,x,sc);return fiTV(...a)}
   if(TVP.off||calm||CLU||TVP.n>1||TVP.own.includes(k)||tvBsy()||mode=='cup'&&!CUP)return fiTV(...a);TVP.n++;TVP.own.push(k);TVP.hit=b;const o=b;if(!tvGo(s,k,x,sc,'Replay',()=>{b=o;fiTV(...a)}))return fiTV(...a)};
