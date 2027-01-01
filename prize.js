@@ -21,7 +21,7 @@ function pzSave(){mem('strand-prz',JSON.stringify(PZ))}
 function pzAdd(c,n=1){PZ.c[c]=(PZ.c[c]|0)+n;pzNew(1);pzSave();clearTimeout(pzT);pzT=setTimeout(pzSync,4000)}
 /* anything that just crossed the line */
 function pzNew(tell){let men=0;for(const p of PRZ)if(pzGot(p.k)&&!PZ.seen[p.k]){PZ.seen[p.k]=1;if(p.kind=='man')men=1;if(tell)p.k=='lowell'?PZ.q.unshift(p.k):PZ.q.push(p.k)}if(men)legF();if(tell&&PZ.q.length&&window.LVON)pop7((PZK[PZ.q[PZ.q.length-1]].n)+' unlocked','s',2600)}
-async function pzSync(){if(!ONL||!ME)return;try{const j=await rpc('strand_prizes',{p_token:ME.token,p_c:PZ.c});for(const k in j.c)PZ.c[k]=Math.max(PZ.c[k]|0,j.c[k]|0);pzLow=j.low||[];pzNew(0);pzSave();if(!$('prz').hidden)pzUI();pzB()}catch(e){}}
+let pzBz=0,pzAg=0;async function pzSync(){if(!ONL||!ME||document.hidden)return;if(pzBz){pzAg=1;return}pzBz=1;setTimeout(()=>{pzBz=0;if(pzAg){pzAg=0;pzSync()}},6000);try{const j=await rpc('strand_prizes',{p_token:ME.token,p_c:PZ.c});for(const k in j.c)PZ.c[k]=Math.max(PZ.c[k]|0,j.c[k]|0);pzLow=j.low||[];pzNew(0);pzSave();if(!$('prz').hidden)pzUI();pzB()}catch(e){}}
 /* ---------- The three of them join the field, or get left off it again ---------- */
 function legF(){for(let i=FIELD.length;i--;)if(LGD[FIELD[i][0]])FIELD.splice(i,1);for(const n of LEGN)if(legIn(n))FIELD.push([n,HCP[n]]);const no=n=>LGD[n]&&!legIn(n);
   $('field').innerHTML=FIELD.map(([n],i)=>`<button type="button" data-p="${i}" aria-pressed="false">${n}</button>`).join('');chosen=chosen.filter(n=>!no(n));$('lvW').replaceChildren();picks4=picks4.filter(n=>!no(n));if(no(me4)){me4='Wix';mem('strand-me4','Wix')}if(no(FUNW)){FUNW='Wix';mem('strand-funw','Wix')}if(no(LV.name)&&!LV.net)LV.name=''}
