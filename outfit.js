@@ -63,3 +63,5 @@ async function ofGet(){if(!ONL||ofNo)return;try{const l=await rpcA('strand_looks
 const puOF=pushL;pushL=function(p){if(p||!LV.net)return puOF(p);const n=LV.name,t=n==ofMine()?OFM[n]||'':null;if(t==null)return puOF(p);const s=LV.net.send;LV.net.send=q=>s.call(LV.net,{...q,lk:t});try{return puOF(p)}finally{LV.net.send=s}};
 const plOF=peersL;peersL=function(l){plOF(l);for(const{me,p}of l){if(me||!p||typeof p.n!='string'||!(p.n in PRO))continue;if(typeof p.lk!='string')continue;const t=ofOut(ofIn(p.lk));if((OFV[p.n]||'')!=t){if(t)OFV[p.n]=t;else delete OFV[p.n];ofAll(p.n)}}};
 setTimeout(ofGet,2500);
+/* side games start with your own man picked, not somebody else's */
+const sdOF=sideUI;sideUI=function(){const n=ofMine();if(n&&!mem('strand-funw'))FUNW=n;return sdOF()};
