@@ -124,14 +124,14 @@ function step(b,w=wind){
     if(b.y<=g+R){/* straight in the hole, on the fly or on a hop */if(dp<1&&b.vy<0){const f=clamp((g+R-b.y)/(-b.vy*DT),0,1),x=b.x-b.vx*DT*f,z=b.z-b.vz*DT*f;if(Math.hypot(x-PIN.x,z-PIN.z)<CUPR){b.x=x;b.z=z;b.y=ht(x,z)+R;b.ch=1;b.cht=0;b.air=false;b.hit++;return b}}
       if(hole.rv&&inCan(b.x,b.z)){b.done='water';b.dry=1;return b}
       b.y=g+R;const[gx,gz]=grad(b.x,b.z),nl=Math.hypot(gx,1,gz),nx=-gx/nl,ny=1/nl,nz=-gz/nl,vn=b.vx*nx+b.vy*ny+b.vz*nz;
-      if(vn<0){const S=SURF[surf(b.x,b.z)],f=b.hit?S[1]:S[1]*(1-.38*Math.min(b.spin,1.4));let e=S[0];
+      if(vn<0){if(b.rl&&rlLand(b,nx,ny,nz,vn));else{const S=SURF[surf(b.x,b.z)],f=b.hit?S[1]:S[1]*(1-.38*Math.min(b.spin,1.4));let e=S[0];
         const tx=b.vx-vn*nx,ty=b.vy-vn*ny,tz=b.vz-vn*nz;b.hit++;b.ev='land';b.vol=-vn;b.spin*=.4;
         if(-vn*e<.7){b.air=false;e=0}
         b.vx=tx*f-vn*e*nx;b.vy=ty*f-vn*e*ny;b.vz=tz*f-vn*e*nz;
-        if(b.back){const sf=surf(b.x,b.z),q=3.4*b.back*(sf=='green'?1:sf=='mown'?.7:.15);b.vx-=b.fx*q;b.vz-=b.fz*q;b.back*=.45}if(b.side)b.side*=.2}}
+        if(b.back){const sf=surf(b.x,b.z),q=3.4*b.back*(sf=='green'?1:sf=='mown'?.7:.15);b.vx-=b.fx*q;b.vz-=b.fz*q;b.back*=.45}if(b.side)b.side*=.2}}}
   }else{
-    const[gx,gz]=grad(b.x,b.z),mu=SURF[surf(b.x,b.z)][2]*G;let s;
-    b.vx-=G*gx*DT;b.vz-=G*gz*DT;s=Math.hypot(b.vx,b.vz);const n=Math.max(0,s-mu*DT);if(s>0){b.vx*=n/s;b.vz*=n/s}
+    const[gx,gz]=grad(b.x,b.z),sk=surf(b.x,b.z),mu=SURF[sk][2]*G;let s;
+    let n;if(b.rl)n=rlRoll(b,gx,gz,sk);else{b.vx-=G*gx*DT;b.vz-=G*gz*DT;s=Math.hypot(b.vx,b.vz);n=Math.max(0,s-mu*DT);if(s>0){b.vx*=n/s;b.vz*=n/s}}
     /* the grass leans in a little right at the edge, so the last roll can still drop */if(dp<CUPR+.012&&dp>CUPR){const q=1.3*(1-(dp-CUPR)/.012)*DT/dp;b.vx-=dx*q;b.vz-=dz*q}
     if(n<.02&&Math.hypot(gx,gz)*G<=mu*1.02&&dp>CUPR+.005){b.done='rest';return b}
     b.x+=b.vx*DT;b.z+=b.vz*DT;const g=ht(b.x,b.z);if(Math.hypot(b.x-PIN.x,b.z-PIN.z)<CUPR){b.ch=1;b.cht=0;b.rim=0;b.lip=0;b.vy=gx*b.vx+gz*b.vz;return b}
@@ -148,9 +148,9 @@ function clubs(d,s){/* playable clubs from this lie, and the one a caddie would 
   const f=LIE[s],l=BAG.filter(c=>s=='green'?!c.a:c.a?(s=='tee'||c.i>0)&&!((s=='sand'||s=='beach')&&c.i<5):s=='mown'&&d<25).map(c=>({...c,max:c.a?c.yd*f/YD:d*1.55+1.5}));
   let k;if(s=='green')k=0;else if(d<24&&s!='sand'&&s!='beach')k=l.findIndex(c=>c.n=='Chip');else{k=0;l.forEach((c,i)=>{if(c.a&&c.n!='Chip'&&c.max>=d*1.05)k=i})}
   for(const c of l)if(c.a)c.max=Math.min(c.max,Math.max(d*1.7,14));return[l,k]}
-const launch=(p,yaw,sp,c)=>{const a=c.a*Math.PI/180,b=mk(p,{x:Math.sin(yaw)*Math.cos(a)*sp,y:Math.sin(a)*sp,z:-Math.cos(yaw)*Math.cos(a)*sp},c.spin);b.side=c.side||0;b.back=c.back||0;b.fx=Math.sin(yaw);b.fz=-Math.cos(yaw);if(!c.a){b.air=false;b.nf=1}return b};
+const launch=(p,yaw,sp,c)=>{const a=c.a*Math.PI/180,b=mk(p,{x:Math.sin(yaw)*Math.cos(a)*sp,y:Math.sin(a)*sp,z:-Math.cos(yaw)*Math.cos(a)*sp},c.spin);b.side=c.side||0;b.back=c.back||0;b.fx=Math.sin(yaw);b.fz=-Math.cos(yaw);if(!c.a){b.air=false;b.nf=1}rlLaunch(b,c,sp);return b};
 function speedFor(p,yaw,carry,c){
-  if(!c.a)return Math.sqrt(2*(real?.072:.085)*G*Math.max(carry,.05));/* judged for a medium green: fast ones run past, slow ones die short */
+  if(!c.a)return rlOn()?rlPutt(Math.max(carry,.05)):Math.sqrt(2*(real?.072:.085)*G*Math.max(carry,.05));/* judged for a medium green: fast ones run past, slow ones die short */
   const tx=p.x+Math.sin(yaw)*carry,tz=p.z-Math.cos(yaw)*carry,ty=Math.max(ht(tx,tz),0)+TYO;let lo=1,hi=110;
   for(let i=0;i<20;i++){const m=(lo+hi)/2,b=launch(p,yaw,m,c);let r=0;
     for(let k=0;k<3000;k++){const s=Math.hypot(b.vx,b.vy,b.vz),Lf=.0034*b.spin*s*s*AIR,D=.0046*s*AIR,h=Math.hypot(b.vx,b.vz)||1,uy=h/s,uh=-b.vy/s;
