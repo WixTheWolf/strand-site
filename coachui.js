@@ -1,7 +1,7 @@
 /* The swing trainer page: his lesson next to Lowell's swing, and the practice that follows it */
 const $=i=>document.getElementById(i),show=(i,v)=>{$(i).hidden=!v},txt=(i,t)=>{$(i).textContent=t},el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const TMEN=["Wix","Fred","J-Bone","Drew","D'Arcy","Tony Schroe","Jack","Gord","Nick","Kerns","Hummel","Kev","Jason","Shaun","Kane","Brett","Blonski","P-Mo","Matty O.","Rhett","Duke","Craig","Jeff","Lowell"],TLF=['Wix','J-Bone','Kev','Rhett','Lowell'];
-const fcOf=n=>'media/p_'+n.toLowerCase().replace(/[^a-z]/g,'')+'.jpg',lefty=n=>{const h=(swgJ('strand-hands')||{})[n];return h?h=='L':TLF.includes(n)},hdOf=n=>lefty(n)?-1:1,nice=n=>n=='Duke';
+const fcOf=n=>'media/p_'+n.toLowerCase().replace(/[^a-z]/g,'')+'.jpg',lefty=n=>{const h=(swgJ('strand-hands')||{})[n];return h&&me0&&me0.name==n?h=='L':TLF.includes(n)},hdOf=n=>lefty(n)?-1:1,nice=n=>n=='Duke';
 const SL=matchMedia('(prefers-reduced-motion:reduce)').matches,DAT=window.TCD||{men:{},low:null},eye=new TcEye(),LOW=DAT.low;
 let ac=null,bus=null;const snd=()=>{if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();bus=ac.createGain();bus.connect(ac.destination)}ac.resume()};
 const me0=swgJ('strand-me');let who=me0&&TMEN.includes(me0.name)?me0.name:(()=>{try{const n=localStorage.getItem('strand-coachn');return TMEN.includes(n)?n:''}catch(e){return''}})();

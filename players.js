@@ -54,7 +54,8 @@ const PRO={
  hi:['Jeff has asked everybody to silence their phones.','One Strand. The little one, 2020. He is still waiting to hear about the next one.','He is studying this like there is a contract on the other side of it.','No music on this hole. Jeff asked.'],yap:['Who has the official time?','That was your ninth practice swing. I am counting.','Can we focus up, please?','I did not come here to have fun.']}};
 /* left handed by default. Anyone can be switched on his card, and the phone remembers */
 const LEFTY=['Wix','J-Bone','Kev','Rhett','Lowell'];let HANDS={};try{HANDS=JSON.parse(localStorage.getItem('strand-hands')||'{}')||{}}catch(e){}
-const isL=n=>n in HANDS?HANDS[n]=='L':LEFTY.includes(n),setHand=(n,l)=>{HANDS[n]=l?'L':'R';try{localStorage.setItem('strand-hands',JSON.stringify(HANDS))}catch(e){}},handTx=n=>isL(n)?'Left handed':'Right handed';
+/* Which way a man swings is a fact, so one tap on his card cannot flip him. He can change his own, guests can be anything, and in a live room his own phone says which way he stands */
+const HNL={},hnMe=()=>{try{return LV.net&&LV.name||ONLME()||me4}catch(e){return''}},hnMy=n=>!(n in PRO)||n==hnMe(),isL=n=>n in HNL?HNL[n]:n in HANDS&&hnMy(n)?HANDS[n]=='L':LEFTY.includes(n),setHand=(n,l)=>{HANDS[n]=l?'L':'R';try{localStorage.setItem('strand-hands',JSON.stringify(HANDS))}catch(e){}},handTx=n=>isL(n)?'Left handed':'Right handed';
 const NEUT={r:[80,80,80,80],sw:[118,.7,.03,82,.02,'wrap',.28,32,.6],joy:'pump',rage:'shrug',tag:'Guest of the committee',q:'',L:{skin:'d9a07f',hair:'5a4230',beard:0,hat:'cap',hc:'20304a',sh:0,shirt:'35d8f5',pat:0,c2:'',slv:0,bot:'2b3340',h:1,b:0},hi:['A guest of the committee.'],yap:['Tough one.']};
 const pro=n=>PRO[n]||NEUT;
 /* 2026 rosters, from the Strand site */
