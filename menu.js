@@ -1,7 +1,7 @@
 /* The front door: one big game, the leaderboard, main games, side games, and three small buttons. Every old button still exists, it just moved to a page. */
 /* ---------- Every board there is, main games first ---------- */
 const LBG={fm:['The Foursome','Most money won in one match','t4'],gs:['Gamble Sands, all 18','Low round','tGS'],gf:['Gamble Sands, front nine','Low round','tGS'],gb:['Gamble Sands, back nine','Low round','tGS'],nine:['Nine holes','Low round','go'],
- pc:[],ho:[],tj:[],ko:[],rs:[],wd:[],ld:[],ctp:['Closest to the pin','Best of three balls','tC'],ck:[],co:[],dp:[],r5:[],r3:[],r8:[],sl:[],sf:[],st:[]};
+ pc:[],hp:['','Most men outlasted'],ho:['','Biggest bill'],cs:['','Fewest letters taken in a win'],pp:['','Fewest balls to clear the cups'],bp:['','Most balls picked up'],lo:['','Fewest feet, six balls'],tj:['','Fewest putts, nine greens'],ko:[],rs:[],wd:[],ld:[],ctp:['Closest to the pin','Best of three balls','tC'],ck:[],co:[],dp:[],r5:[],r3:[],r8:[],sl:[],sf:[],st:[]};
 const LBH={fm:'Main games',pc:'On the course',r5:'Cart races',sl:'Swing your phone'},lbNm=k=>k=='road'?'Road to the 10th':(LBG[k][0]||FK[k][0]);
 const lbLow=k=>/^(gs|gf|gb|nine|ctp)$/.test(k)||lowK(k),lbPar={gs:()=>PARS.slice(GS0).reduce((a,c)=>a+c,0),gf:()=>PARS.slice(GS0,GS0+9).reduce((a,c)=>a+c,0),gb:()=>PARS.slice(GS0+9).reduce((a,c)=>a+c,0),nine:()=>PAR};
 const lbSh=(k,v)=>k=='fm'?'$'+v.toLocaleString('en-US'):k in lbPar?`${v} (${rel(v-lbPar[k]())})`:k=='ctp'?fmt(v):k=='road'?v+(v==1?' point':' points'):fshow(k,v);
