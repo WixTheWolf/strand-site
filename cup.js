@@ -71,10 +71,10 @@ function newDay(d){CUP.day=d;CUP.dr={};const H=CUP.humans,per=SD.map(s=>H.filter
   else{const L=Math.max(per[0].length,per[1].length);for(let k=0;k<L;k++){const a=per[0][k],b=per[1][k];CUP.m.push({a:[a||take(0,RIVAL[b])],b:[b||take(1,RIVAL[a])],p:[0,0],me:1})}while(rest[0].length)CUP.m.push({a:[take(0)],b:[take(1)],p:[0,0]})}}
 const nm=l=>l.join(' and ');
 /* handicap strokes across three holes, longest holes first */
-function pops(n,vs){const D=CUP.day,hs=[0,1,2].map(i=>D*3+i).sort((a,b)=>HOLES[b].yds/HOLES[b].par-HOLES[a].yds/HOLES[a].par),k=Math.round((HCP[n]-Math.min(...vs.map(x=>HCP[x])))*3/18*.8);return Math.floor(k/3)+(hs.indexOf(cur)<k%3?1:0)}
+function pops(n,vs){const D=CUP.day,hs=[0,1,2].map(i=>D*3+i).sort((a,b)=>HOLES[b].yds/HOLES[b].par-HOLES[a].yds/HOLES[a].par),k=Math.min(3,Math.round((hcP(n)-Math.min(...vs.map(hcP)))*3/18*.8));return Math.floor(k/3)+(hs.indexOf(cur)<k%3?1:0)}
 function cupHole(){mode='cup';skipAll=false;const i=CUP.hole,mine=CUP.m.filter(m=>m.me);CUP.day=i/3|0;RD={seed:CUP.seed,players:[],turn:0};U=null;show('cupS',false);cur=cur;const all=mine.flatMap(m=>[...m.a,...m.b]);RD.players=all.map(name=>({name,card:[],bot:CUP.humans.includes(name)?0:1}));RD.turn=0;
   goHole(i).then(()=>{})}
-function mkUnits(){const mine=CUP.m.map((m,i)=>[m,i]).filter(([m])=>m.me),T0={...pos};U=[];for(const[m,i]of mine)for(const s of[0,1]){const l=s?m.b:m.a,vs=[...m.a,...m.b];if(CUP.day==1){const av=x=>x.reduce((a,n)=>a+HCP[n],0)/2,df=Math.round((av(l)-av(s?m.a:m.b))*3/18*.5);U.push({m:i,side:SD[s],who:l,pos:T0,shots:0,k:0,res:[],pop:df>0&&cur%3<df?1:0})}else for(const n of l)U.push({m:i,side:SD[s],who:[n],pos:T0,shots:0,k:0,res:[],pop:pops(n,vs)})}
+function mkUnits(){const mine=CUP.m.map((m,i)=>[m,i]).filter(([m])=>m.me),T0={...pos};U=[];for(const[m,i]of mine)for(const s of[0,1]){const l=s?m.b:m.a,vs=[...m.a,...m.b];if(CUP.day==1){const av=x=>x.reduce((a,n)=>a+hcP(n),0)/2,df=Math.round((av(l)-av(s?m.a:m.b))*3/18*.5);U.push({m:i,side:SD[s],who:l,pos:T0,shots:0,k:0,res:[],pop:df>0&&cur%3<df?1:0})}else for(const n of l)U.push({m:i,side:SD[s],who:[n],pos:T0,shots:0,k:0,res:[],pop:pops(n,vs)})}
   const h=SD[CUP.honor];U.sort((a,b)=>(b.side==h)-(a.side==h))}
 const cu=()=>U.find(u=>u.on),net=u=>u.score-u.pop,sideU=(m,s)=>U.filter(u=>u.m==m&&u.side==s);
 function cupLine(){const u=cu();if(!u)return'';const m=CUP.m[u.m],d=m.p[0]-m.p[1];return `${u.who[u.k]}${u.pop?', gets '+(u.pop>1?u.pop+' strokes':'a stroke'):''}. `+(d?`${d>0?'Team WIX':'Team J-Bone'} ${Math.abs(d)} up`:'All square')}
